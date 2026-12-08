@@ -1,0 +1,35 @@
+{
+  "name": "@yazan.alnughnugh/dom-effects",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Declarative browser events, effects, and DOM actions using HTML attributes and classes.",
+  "homepage": "https://yazan-alnugnugh.github.io/dom-effects/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yazan-alnugnugh/dom-effects.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yazan-alnugnugh/dom-effects/issues"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./auto": "./src/auto.js"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/build-site.js && node scripts/serve-demo.js",
+    "docs:build": "node scripts/build-site.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "github-slugger": "^2.0.0",
+    "jsdom": "^26.1.0",
+    "marked": "^16.4.2"
+  }
+}

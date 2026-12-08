@@ -1,0 +1,321 @@
+import { actions as builtInActions, stateActions } from './actions.js';
+import { createState } from './bindings.js';
+import { createAnimations, effects as builtInEffects, interrupted } from './effects.js';
+import { parseClassRule, parseRules } from './parser.js';
+import { resolveTargets } from './targets.js';
+import { compileTrigger, listen, matchesEvent } from './triggers.js';
+
+const selectors = '[data-fx], [data-fx-bind], [data-fx-state], [class*="."]';
+
+export function createEffects(root = document, options = {}) {
+    const doc = root.nodeType === 9 ? root : root.ownerDocument;
+    const window = doc?.defaultView;
+    if (!window || !root.querySelectorAll) throw new TypeError('Use a Document, Element, or ShadowRoot.');
+
+    const actions = new Map(builtInActions);
+    const effects = new Map(builtInEffects);
+    const records = new Map();
+    const viewEntries = new Map();
+    const resizeEntries = new Map();
+    const chains = new WeakMap();
+    let destroyed = false;
+
+    function report(error, element, rule) {
+        if (options.onError) options.onError({ error, element, rule });
+        else console.warn('[DOM Effects]', error.message, rule, element);
+    }
+
+    const state = createState(options.state, report);
+    const animations = createAnimations(window, options.respectReducedMotion !== false);
+
+    function emit(element, name, detail, chain) {
+        const event = new window.CustomEvent(name, { detail, bubbles: true, composed: true });
+        chains.set(event, chain);
+        element.dispatchEvent(event);
+    }
+
+    async function run(source, rule, event, signal, chain) {
+        const { getState, setState } = state;
+        for (const stage of rule.stages) {
+            if (signal.aborted) return;
+            const targets = resolveTargets(root, source, event, rule.target);
+            const results = await Promise.all(stage.map(async ({ name, args }) => {
+                if (signal.aborted) return;
+                const action = actions.get(name);
+                const effect = effects.get(name);
+                if (!action && !effect) throw new SyntaxError('Unknown action or effect: ' + name);
+
+                const elements = stateActions.has(name) ? [source] : targets;
+                return Promise.all(elements.map(element => {
+                    if (effect) return animations.play(element, effect, args, signal);
+                    return action({
+                        element, source, args, event, signal, window, getState, setState,
+                        emit: (target, type, detail) => emit(target, type, detail, chain),
+                        cancel: animations.cancel, reduced: animations.reduced,
+                        play: (target, definition, timing) => animations.play(target, definition, timing, signal),
+                    });
+                }));
+            }));
+            if (results.some(result => result?.includes(interrupted))) return;
+        }
+    }
+
+    const intersection = window.IntersectionObserver ? new window.IntersectionObserver(entries => {
+        for (const entry of entries) {
+            const record = viewEntries.get(entry.target);
+            if (!record || record.inside === entry.isIntersecting) continue;
+            const previous = record.inside;
+            record.inside = entry.isIntersecting;
+            if (previous === undefined && !entry.isIntersecting) continue;
+            const event = {
+                type: entry.isIntersecting ? 'enter-view' : 'leave-view',
+                target: entry.target,
+                detail: { ratio: entry.intersectionRatio, visible: entry.isIntersecting },
+            };
+            for (const subscription of record.listeners) {
+                if (subscription.event === event.type) subscription.callback(event);
+            }
+        }
+    }) : null;
+
+    const resize = window.ResizeObserver ? new window.ResizeObserver(entries => {
+        for (const entry of entries) {
+            const { width, height } = entry.contentRect;
+            const event = { type: 'resize-element', target: entry.target, detail: { width, height } };
+            for (const listener of resizeEntries.get(entry.target) || []) listener(event);
+        }
+    }) : null;
+
+    function observeView(source, event, callback) {
+        if (!intersection) return () => {};
+        const record = viewEntries.get(source) || { inside: undefined, listeners: new Set() };
+        const subscription = { event, callback };
+        record.listeners.add(subscription);
+        viewEntries.set(source, record);
+        intersection.observe(source);
+        return () => {
+            record.listeners.delete(subscription);
+            if (!record.listeners.size) {
+                intersection.unobserve(source);
+                viewEntries.delete(source);
+            }
+        };
+    }
+
+    function observeResize(source, callback) {
+        if (!resize) return () => {};
+        const callbacks = resizeEntries.get(source) || new Set();
+        callbacks.add(callback);
+        resizeEntries.set(source, callbacks);
+        resize.observe(source);
+        return () => {
+            callbacks.delete(callback);
+            if (!callbacks.size) {
+                resize.unobserve(source);
+                resizeEntries.delete(source);
+            }
+        };
+    }
+
+    function bindRule(source, rule) {
+        const { modifiers, debounce, throttle } = compileTrigger(rule);
+        const identity = {};
+        let timer;
+        let controller;
+        let started = false;
+        let disposed = false;
+        let lastStart = -Infinity;
+
+        function start(event, chain) {
+            if (disposed || (!root.contains(source)) || (started && modifiers.has('once'))) return;
+            const now = window.performance.now();
+            if (now - lastStart < throttle) return;
+
+            lastStart = now;
+            started = true;
+            controller?.abort();
+            const operation = new window.AbortController();
+            controller = operation;
+            run(source, rule, event, operation.signal, new Set([...chain, identity])).catch(error => {
+                if (!operation.signal.aborted) {
+                    operation.abort();
+                    report(error, source, rule.input);
+                }
+            });
+        }
+
+        function handler(event) {
+            if (disposed || (started && modifiers.has('once'))) return;
+            const chain = chains.get(event) || new Set();
+            if (chain.has(identity) || chain.size >= 32) return;
+            try {
+                if (!matchesEvent(modifiers, source, event, state.getState)) return;
+                if (modifiers.has('prevent')) event?.preventDefault?.();
+                if (modifiers.has('stop')) event?.stopPropagation?.();
+                if (debounce) {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => start(event, chain), debounce);
+                } else {
+                    start(event, chain);
+                }
+            } catch (error) {
+                report(error, source, rule.input);
+            }
+        }
+
+        const { event, scope } = rule;
+        const cleanups = [];
+        if (scope === 'self' && event === 'init') {
+            queueMicrotask(() => handler(null));
+        } else if (scope === 'self' && (event === 'enter-view' || event === 'leave-view')) {
+            cleanups.push(observeView(source, event, handler));
+        } else if (scope === 'self' && event === 'resize-element') {
+            cleanups.push(observeResize(source, handler));
+        } else if (scope === 'self' && (event === 'hover' || event === 'hover-out')) {
+            const hoverIn = event === 'hover';
+            cleanups.push(listen(source, hoverIn ? 'pointerenter' : 'pointerleave', handler));
+            cleanups.push(listen(source, hoverIn ? 'focusin' : 'focusout', nativeEvent => {
+                if (!source.contains(nativeEvent.relatedTarget)) handler(nativeEvent);
+            }));
+        } else {
+            const outside = modifiers.has('outside');
+            const target = outside ? source.getRootNode() : scope === 'window' ? window : scope === 'document' ? doc : source;
+            cleanups.push(listen(target, event, handler, outside || modifiers.has('capture')));
+        }
+
+        return () => {
+            disposed = true;
+            clearTimeout(timer);
+            controller?.abort();
+            cleanups.forEach(cleanup => cleanup());
+        };
+    }
+
+    function removeRecord(element) {
+        const record = records.get(element);
+        if (!record) return;
+        records.delete(element);
+        record.cleanRules.forEach(cleanup => cleanup());
+        record.cleanBindings();
+        animations.releasePrime(element);
+    }
+
+    function sync(element) {
+        const attribute = element.getAttribute('data-fx') || '';
+        const bindings = element.getAttribute('data-fx-bind') || '';
+        const defaults = element.getAttribute('data-fx-state') || '';
+        const classRules = [...element.classList]
+            .map(token => parseClassRule(token, effects))
+            .filter(Boolean);
+        const signature = JSON.stringify([attribute, ...classRules.map(rule => rule.input)]);
+        const existing = records.get(element);
+        if (!attribute && !bindings && !defaults && !classRules.length) {
+            removeRecord(element);
+            return;
+        }
+
+        if (existing?.defaults !== defaults) state.seed(element, defaults);
+        const record = existing || { cleanRules: [], cleanBindings: () => {} };
+        records.set(element, record);
+        record.defaults = defaults;
+
+        if (record.bindings !== bindings) {
+            record.cleanBindings();
+            record.bindings = bindings;
+            record.cleanBindings = state.bind(element, bindings);
+        }
+
+        if (record.signature !== signature) {
+            record.cleanRules.forEach(cleanup => cleanup());
+            record.cleanRules = [];
+            record.signature = signature;
+            const { rules, errors } = parseRules(attribute);
+            errors.forEach(({ input, error }) => report(error, element, input));
+
+            if (classRules.some(rule => rule.prime)) animations.prime(element);
+            else animations.releasePrime(element);
+            for (const rule of [...classRules, ...rules]) {
+                try {
+                    record.cleanRules.push(bindRule(element, rule));
+                } catch (error) {
+                    report(error, element, rule.input);
+                }
+            }
+        }
+    }
+
+    function scan(branch) {
+        if (branch.nodeType === 1 && (records.has(branch) || branch.matches(selectors))) sync(branch);
+        for (const element of branch.querySelectorAll(selectors)) sync(element);
+    }
+
+    function refresh() {
+        if (destroyed) return;
+        for (const element of records.keys()) {
+            if (!root.contains(element) || !element.matches(selectors)) removeRecord(element);
+        }
+        scan(root);
+    }
+
+    const mutations = new window.MutationObserver(changes => {
+        if (destroyed) return;
+        const touched = new Set();
+        let removed = false;
+        for (const change of changes) {
+            if (change.type === 'attributes') touched.add(change.target);
+            else {
+                if (change.removedNodes.length) removed = true;
+                for (const node of change.addedNodes) {
+                    if (node.nodeType === 1 && root.contains(node)) scan(node);
+                }
+            }
+        }
+        if (removed) {
+            for (const element of records.keys()) {
+                if (!root.contains(element)) removeRecord(element);
+            }
+        }
+        for (const element of touched) {
+            if (root.contains(element)) sync(element);
+        }
+    });
+
+    function register(registry, other, name, callback) {
+        if (typeof name !== 'string' || !/^[a-z][\w-]*$/.test(name) || typeof callback !== 'function') {
+            throw new TypeError('A lowercase name and a function are required.');
+        }
+        if (registry.has(name) || other.has(name)) throw new TypeError('A behavior is already registered as ' + name);
+        registry.set(name, callback);
+    }
+
+    for (const [name, action] of Object.entries(options.actions || {})) register(actions, effects, name, action);
+    for (const [name, effect] of Object.entries(options.effects || {})) register(effects, actions, name, effect);
+
+    refresh();
+    if (options.observe !== false) {
+        mutations.observe(root, {
+            subtree: true, childList: true, attributes: true,
+            attributeFilter: ['class', 'data-fx', 'data-fx-bind', 'data-fx-state'],
+        });
+    }
+
+    return {
+        refresh,
+        getState: state.getState,
+        setState: state.setState,
+        registerAction: (name, callback) => register(actions, effects, name, callback),
+        registerEffect(name, callback) {
+            register(effects, actions, name, callback);
+            refresh();
+        },
+        destroy() {
+            if (destroyed) return;
+            destroyed = true;
+            mutations.disconnect();
+            for (const element of records.keys()) removeRecord(element);
+            intersection?.disconnect();
+            resize?.disconnect();
+            animations.destroy();
+        },
+    };
+}
