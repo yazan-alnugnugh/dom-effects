@@ -188,3 +188,7 @@ Mount on a document, element, or shadow root. Newly inserted rules and attribute
 ## Scope
 
 The runtime uses modern DOM APIs and Web Animations. Visibility and state actions still run when Web Animations are unavailable. The library covers common UI behavior without hand-written event handlers. Custom application logic remains available through registered actions and effects.
+
+## License
+
+DOM Effects is released under the [MIT License](./LICENSE).

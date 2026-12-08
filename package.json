@@ -1,6 +1,7 @@
 {
   "name": "@yazan.alnughnugh/dom-effects",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Declarative browser events, effects, and DOM actions using HTML attributes and classes.",
