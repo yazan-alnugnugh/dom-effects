@@ -25,10 +25,10 @@ Copy the library’s `src` folder into your project and serve the page over HTTP
 
 The module mounts the runtime on the document. The example snippets on this site assume you already loaded it. When an app manages its own mount lifecycle, see [createEffects()](./api-create-effects.html).
 
-For a bundled app, install a versioned release and import the automatic entry point.
+For a bundled app, install a versioned release and import the automatic entry point. The same version is also available in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.2.0).
 
 ```sh
-npm install github:yazan-alnugnugh/dom-effects#v0.2.0
+npm install @yazan.alnughnugh/dom-effects@0.2.0
 ```
 
 ```js

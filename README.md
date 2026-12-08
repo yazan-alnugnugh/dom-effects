@@ -2,7 +2,7 @@
 
 A dependency-free browser library for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
 
-[Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [Full reference](https://yazan-alnugnugh.github.io/dom-effects/docs/reference.html) · [Cookbook](https://yazan-alnugnugh.github.io/dom-effects/docs/recipes.html)
+[Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [npm](https://www.npmjs.com/package/@yazan.alnughnugh/dom-effects) · [Full reference](https://yazan-alnugnugh.github.io/dom-effects/docs/reference.html) · [Cookbook](https://yazan-alnugnugh.github.io/dom-effects/docs/recipes.html)
 
 ## Quick start
 
@@ -19,12 +19,14 @@ Click the button to play the effect, or try more interactions in the [online pla
 ## Install in a bundled app
 
 ```sh
-npm install github:yazan-alnugnugh/dom-effects#v0.2.0
+npm install @yazan.alnughnugh/dom-effects@0.2.0
 ```
 
 ```js
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
+
+The same version is available as an installable tarball in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.2.0).
 
 The package includes TypeScript declarations and an [HTML checker](https://yazan-alnugnugh.github.io/dom-effects/docs/tooling.html). See the [changelog](./CHANGELOG.md) for release and upgrade details.
 

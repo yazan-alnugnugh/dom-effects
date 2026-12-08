@@ -5,7 +5,7 @@ The `dom-effects-check` command checks literal DOM Effects attributes in HTML fi
 ## Install
 
 ```sh
-npm install github:yazan-alnugnugh/dom-effects#v0.2.0
+npm install @yazan.alnughnugh/dom-effects@0.2.0
 ```
 
 ## Run the checker
