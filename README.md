@@ -2,45 +2,19 @@
 
 A dependency-free browser library for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
 
-[Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [Full reference](./docs/reference.md) · [Cookbook](./docs/recipes.md)
+[Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [Full reference](https://yazan-alnugnugh.github.io/dom-effects/docs/reference.html) · [Cookbook](https://yazan-alnugnugh.github.io/dom-effects/docs/recipes.html)
 
-## Try it locally
+## Quick start
 
-From this package directory, start the included playground:
-
-```sh
-npm ci
-npm run demo
-```
-
-Open the [local playground](http://127.0.0.1:4173) or the [local documentation](http://127.0.0.1:4173/docs/). The demo needs Node.js 20 or newer to serve the files. It includes a hover reveal, state-driven panels, a counter, a notification, a native dialog, and a local JSON request. All of the demo interactions are declared in HTML.
-
-To run the automated tests:
-
-```sh
-npm ci
-npm test
-```
-
-## Load the library
-
-Serve the package's `src` directory and load the automatic entry point once:
+Add the hosted module to your HTML once, then try a class shortcut on a button.
 
 ```html
-<script type="module" src="/dom-effects/src/auto.js"></script>
+<script type="module" src="https://yazan-alnugnugh.github.io/dom-effects/src/auto.js"></script>
+
+<button type="button" class="click.pulse.280ms">Try pulse</button>
 ```
 
-From a project using a bundler, install the local package path and load its automatic entry point:
-
-```sh
-npm install ../dom-effects
-```
-
-```js
-import '@yazan.alnughnugh/dom-effects/auto';
-```
-
-Adjust the installation path to your workspace. The automatic entry point mounts one runtime on the document. The playground uses this entry point and needs no page-specific JavaScript.
+Click the button to play the effect, or try more interactions in the [online playground](https://yazan-alnugnugh.github.io/dom-effects/demo/#examples).
 
 ## Class shortcuts
 
@@ -189,7 +163,7 @@ Custom events connect components without directly referencing their internals:
 Most interaction rules live entirely in markup. Use the JavaScript API for integrations that need new operations, such as an application-specific validation flow or an external widget.
 
 ```js
-import { createEffects } from './src/index.js';
+import { createEffects } from 'https://yazan-alnugnugh.github.io/dom-effects/src/index.js';
 
 const effects = createEffects(document.querySelector('#widget'), {
     state: { count: 0 },
