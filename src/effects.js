@@ -48,6 +48,17 @@ export const effects = new Map([
     ]),
 ]);
 
+export function parseEffectTiming(args, descriptor = {}) {
+    const duration = parseTime(args[0], descriptor.duration ?? 280);
+    const delay = parseTime(args[1], 0);
+    const easing = args[2] || descriptor.easing || 'ease-out';
+    const iterations = args[3] === undefined ? 1 : Number(args[3]);
+    if (args.length > 4 || !Number.isInteger(iterations) || iterations < 1 || iterations > 1000) {
+        throw new SyntaxError('Effect timing accepts duration, delay, easing, and up to 1000 iterations.');
+    }
+    return { duration, delay, easing, iterations };
+}
+
 export function createAnimations(window, respectReducedMotion) {
     const running = new Map();
     const primes = new Map();
@@ -85,13 +96,7 @@ export function createAnimations(window, respectReducedMotion) {
         const original = primes.get(element);
         const descriptor = factory({ element, computed: window.getComputedStyle(element), prime: original });
         const { channel, keyframes, persist, additive = ['translate', 'rotate', 'scale'].includes(channel) } = descriptor;
-        const duration = parseTime(args[0], descriptor.duration ?? 280);
-        const delay = parseTime(args[1], 0);
-        const easing = args[2] || descriptor.easing || 'ease-out';
-        const iterations = args[3] === undefined ? 1 : Number(args[3]);
-        if (args.length > 4 || !Number.isInteger(iterations) || iterations < 1 || iterations > 1000) {
-            throw new SyntaxError('Effect timing accepts duration, delay, easing, and up to 1000 iterations.');
-        }
+        const { duration, delay, easing, iterations } = parseEffectTiming(args, descriptor);
 
         const channels = running.get(element) || new Map();
         const previous = channels.get(channel);

@@ -106,6 +106,19 @@ export const actionPages = [
             + '<output class="preview-result" data-fx-bind="text: library.name"></output>',
         'The button loads the fixture next to this page. The output displays its name.'),
         ['The request is a GET. The rule reports an error for a redirect, an unsuccessful response, or invalid JSON.']),
+    action('submit-json', 'submit-json(key, [method])', 'Submit an HTML form to a same-origin endpoint and bind the result.',
+        html('Save a profile', `<form data-fx-scope action="/api/profile" method="post"
+  data-fx="submit.prevent: submit-json(save)" data-fx-state='{"save":{"status":"idle"}}'>
+  <label>Display name <input name="name" required></label>
+  <button type="submit" data-fx-bind="disabled: save.status(loading)">Save profile</button>
+  <p role="status" hidden data-fx-bind="visible: save.status(loading)">Saving…</p>
+  <p role="status" hidden data-fx-bind="visible: save.status(success)">Profile saved.</p>
+  <p role="alert" data-fx-bind="text: save.error"></p>
+  <p data-fx-bind="text: save.data.errors.name"></p>
+</form>`, 'Use this markup with a same-origin route that accepts multipart form data and returns JSON. The endpoint handles authentication, validation, and CSRF according to your framework.', false),
+        ['Pass PATCH, PUT, or DELETE as the second argument when your endpoint accepts multipart bodies with that method. Use a named hidden form input when your backend uses POST method overrides.',
+            'The bound key contains status, data, error, and httpStatus. HTTP error responses can supply field errors through data.',
+            'A new submit on the same rule replaces its previous in-flight request. Use stable request IDs on the server when repeated submissions must produce a single write.']),
     action('copy-text', 'copy-text([value])', 'Copy a literal value or the target’s text to the clipboard.',
         target('Copy status text', 'copy-text | text(Copied)', result('A snippet of example text.'), 'Click, then paste into a field to see the copied text. The next stage updates the result only after copying succeeds.'),
         ['Use a secure context and trigger the rule through a user gesture.']),

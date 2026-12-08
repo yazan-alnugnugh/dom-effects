@@ -20,7 +20,7 @@ const writers = new Map([
     ['attr', (element, value, name) => writeAttribute(element, name, value)],
 ]);
 
-function bindingFrom(input, element) {
+export function parseBinding(input) {
     const [destination, source] = splitTopLevel(input, ':', 2);
     const output = parseCall(destination);
     const reference = /^([a-zA-Z][\w.-]*)(?:\(([\s\S]*)\))?$/.exec(source || '');
@@ -39,11 +39,19 @@ function bindingFrom(input, element) {
 
     return {
         key,
-        apply(value) {
+        apply(element, value) {
             const result = ownPath(value, path);
             writer(element, condition.args.length ? Object.is(result, scalar(condition.args[0])) : result, parameter);
         },
     };
+}
+
+export function parseStateDefaults(json) {
+    const items = JSON.parse(json);
+    if (!items || typeof items !== 'object' || Array.isArray(items)) {
+        throw new SyntaxError('Expected a JSON object in data-fx-state.');
+    }
+    return items;
 }
 
 export function createState(defaults, report) {
@@ -54,17 +62,13 @@ export function createState(defaults, report) {
         requireName(key);
         if (values.has(key) && Object.is(values.get(key), value)) return;
         values.set(key, value);
-        for (const binding of subscriptions.get(key) || []) binding.apply(value);
+        for (const apply of subscriptions.get(key) || []) apply(value);
     }
 
     function seed(element, json) {
         if (!json) return;
         try {
-            const items = JSON.parse(json);
-            if (!items || typeof items !== 'object' || Array.isArray(items)) {
-                throw new SyntaxError('Expected a JSON object in data-fx-state.');
-            }
-            for (const [key, value] of Object.entries(items)) {
+            for (const [key, value] of Object.entries(parseStateDefaults(json))) {
                 if (!values.has(key)) setState(key, value);
             }
         } catch (error) {
@@ -77,12 +81,13 @@ export function createState(defaults, report) {
         try {
             for (const expression of splitTopLevel(expressions || '', ';').filter(Boolean)) {
                 try {
-                    const binding = bindingFrom(expression, element);
-                    const listeners = subscriptions.get(binding.key) || new Set();
-                    binding.apply(values.get(binding.key));
-                    listeners.add(binding);
-                    subscriptions.set(binding.key, listeners);
-                    registered.push(binding);
+                    const { key, apply: write } = parseBinding(expression);
+                    const apply = value => write(element, value);
+                    const listeners = subscriptions.get(key) || new Set();
+                    apply(values.get(key));
+                    listeners.add(apply);
+                    subscriptions.set(key, listeners);
+                    registered.push({ key, apply });
                 } catch (error) {
                     report(error, element, expression);
                 }
@@ -92,10 +97,10 @@ export function createState(defaults, report) {
         }
 
         return () => {
-            for (const binding of registered) {
-                const listeners = subscriptions.get(binding.key);
-                listeners.delete(binding);
-                if (!listeners.size) subscriptions.delete(binding.key);
+            for (const { key, apply } of registered) {
+                const listeners = subscriptions.get(key);
+                listeners.delete(apply);
+                if (!listeners.size) subscriptions.delete(key);
             }
         };
     }

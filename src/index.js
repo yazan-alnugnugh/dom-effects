@@ -1,5 +1,5 @@
 import { actions as builtInActions, stateActions } from './actions.js';
-import { createState } from './bindings.js';
+import { createScopes, scopeAttribute } from './scopes.js';
 import { createAnimations, effects as builtInEffects, interrupted } from './effects.js';
 import { parseClassRule, parseRules } from './parser.js';
 import { resolveTargets } from './targets.js';
@@ -25,8 +25,16 @@ export function createEffects(root = document, options = {}) {
         else console.warn('[DOM Effects]', error.message, rule, element);
     }
 
-    const state = createState(options.state, report);
+    const { shared, boundaryFor, stateFor } = createScopes(root, options.state, report);
     const animations = createAnimations(window, options.respectReducedMotion !== false);
+
+    function stateForElement(element) {
+        if (element === undefined) return shared;
+        if (element?.nodeType !== 1 || !root.contains(element)) {
+            throw new TypeError('Expected an element inside the mounted root.');
+        }
+        return stateFor(boundaryFor(element));
+    }
 
     function emit(element, name, detail, chain) {
         const event = new window.CustomEvent(name, { detail, bubbles: true, composed: true });
@@ -34,11 +42,12 @@ export function createEffects(root = document, options = {}) {
         element.dispatchEvent(event);
     }
 
-    async function run(source, rule, event, signal, chain) {
+    async function run(source, rule, event, signal, chain, boundary, state) {
         const { getState, setState } = state;
         for (const stage of rule.stages) {
-            if (signal.aborted) return;
-            const targets = resolveTargets(root, source, event, rule.target);
+            if (signal.aborted || !root.contains(source) || boundaryFor(source) !== boundary) return;
+            const targets = resolveTargets(boundary || root, source, event, rule.target)
+                .filter(element => boundaryFor(element) === boundary);
             const results = await Promise.all(stage.map(async ({ name, args }) => {
                 if (signal.aborted) return;
                 const action = actions.get(name);
@@ -117,7 +126,7 @@ export function createEffects(root = document, options = {}) {
         };
     }
 
-    function bindRule(source, rule) {
+    function bindRule(source, rule, boundary, state) {
         const { modifiers, debounce, throttle } = compileTrigger(rule);
         const identity = {};
         let timer;
@@ -136,7 +145,7 @@ export function createEffects(root = document, options = {}) {
             controller?.abort();
             const operation = new window.AbortController();
             controller = operation;
-            run(source, rule, event, operation.signal, new Set([...chain, identity])).catch(error => {
+            run(source, rule, event, operation.signal, new Set([...chain, identity]), boundary, state).catch(error => {
                 if (!operation.signal.aborted) {
                     operation.abort();
                     report(error, source, rule.input);
@@ -145,7 +154,8 @@ export function createEffects(root = document, options = {}) {
         }
 
         function handler(event) {
-            if (disposed || (started && modifiers.has('once'))) return;
+            if (disposed || !root.contains(source) || boundaryFor(source) !== boundary
+                || (started && modifiers.has('once'))) return;
             const chain = chains.get(event) || new Set();
             if (chain.has(identity) || chain.size >= 32) return;
             try {
@@ -209,23 +219,27 @@ export function createEffects(root = document, options = {}) {
             .filter(Boolean);
         const signature = JSON.stringify([attribute, ...classRules.map(rule => rule.input)]);
         const existing = records.get(element);
+        const boundary = boundaryFor(element);
+        const state = stateFor(boundary);
         if (!attribute && !bindings && !defaults && !classRules.length) {
             removeRecord(element);
             return;
         }
 
-        if (existing?.defaults !== defaults) state.seed(element, defaults);
+        const changedScope = existing?.boundary !== boundary;
+        if (changedScope || existing?.defaults !== defaults) state.seed(element, defaults);
         const record = existing || { cleanRules: [], cleanBindings: () => {} };
         records.set(element, record);
         record.defaults = defaults;
+        record.boundary = boundary;
 
-        if (record.bindings !== bindings) {
+        if (changedScope || record.bindings !== bindings) {
             record.cleanBindings();
             record.bindings = bindings;
             record.cleanBindings = state.bind(element, bindings);
         }
 
-        if (record.signature !== signature) {
+        if (changedScope || record.signature !== signature) {
             record.cleanRules.forEach(cleanup => cleanup());
             record.cleanRules = [];
             record.signature = signature;
@@ -236,7 +250,7 @@ export function createEffects(root = document, options = {}) {
             else animations.releasePrime(element);
             for (const rule of [...classRules, ...rules]) {
                 try {
-                    record.cleanRules.push(bindRule(element, rule));
+                    record.cleanRules.push(bindRule(element, rule, boundary, state));
                 } catch (error) {
                     report(error, element, rule.input);
                 }
@@ -260,13 +274,16 @@ export function createEffects(root = document, options = {}) {
     const mutations = new window.MutationObserver(changes => {
         if (destroyed) return;
         const touched = new Set();
+        const branches = new Set();
         let removed = false;
         for (const change of changes) {
-            if (change.type === 'attributes') touched.add(change.target);
+            if (change.type === 'attributes' && change.attributeName === scopeAttribute) {
+                branches.add(change.target);
+            } else if (change.type === 'attributes') touched.add(change.target);
             else {
                 if (change.removedNodes.length) removed = true;
                 for (const node of change.addedNodes) {
-                    if (node.nodeType === 1 && root.contains(node)) scan(node);
+                    if (node.nodeType === 1) branches.add(node);
                 }
             }
         }
@@ -274,6 +291,9 @@ export function createEffects(root = document, options = {}) {
             for (const element of records.keys()) {
                 if (!root.contains(element)) removeRecord(element);
             }
+        }
+        for (const branch of branches) {
+            if (root.contains(branch)) scan(branch);
         }
         for (const element of touched) {
             if (root.contains(element)) sync(element);
@@ -295,14 +315,14 @@ export function createEffects(root = document, options = {}) {
     if (options.observe !== false) {
         mutations.observe(root, {
             subtree: true, childList: true, attributes: true,
-            attributeFilter: ['class', 'data-fx', 'data-fx-bind', 'data-fx-state'],
+            attributeFilter: ['class', 'data-fx', 'data-fx-bind', 'data-fx-state', scopeAttribute],
         });
     }
 
     return {
         refresh,
-        getState: state.getState,
-        setState: state.setState,
+        getState: (key, element) => stateForElement(element).getState(key),
+        setState: (key, value, element) => stateForElement(element).setState(key, value),
         registerAction: (name, callback) => register(actions, effects, name, callback),
         registerEffect(name, callback) {
             register(effects, actions, name, callback);

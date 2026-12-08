@@ -9,6 +9,7 @@ Use this reference to look up the rule grammar, event options, targets, actions,
 | `class` | The event source and animated element | Recognized shortcuts have the form `event.effect.duration`. Ordinary classes are left to CSS and your application. |
 | `data-fx` | The event source | Defines one or more rules with actions, stages, and a target. |
 | `data-fx-ref` | A target | Gives the element a name that can be matched by `ref(name)`. Several elements can share a name. |
+| `data-fx-scope` | A component root | Gives the nearest component its own state and limits its target lookup. |
 | `data-fx-state` | Any element in the mounted root | Seeds missing state keys from a JSON object. Values live in the runtime. |
 | `data-fx-bind` | Any element in the mounted root | Keeps text, form properties, classes, and attributes synchronized with state. |
 
@@ -102,7 +103,7 @@ Filters are evaluated when the event is received, before a debounced action star
 | `closest(.dialog)` | The nearest matching ancestor or the source itself when it matches. |
 | `ref(menu)` | Elements in the mounted root whose `data-fx-ref` equals the name. |
 
-Relative and selector targets stay inside the root. If no element matches, element actions do nothing. Shared state and loading actions run once rather than once per match.
+Relative and selector targets stay inside the active scope. Without a scope, they select elements outside scoped components within the mounted root. If no element matches, element actions do nothing. Shared state and loading actions run once rather than once per match.
 
 ## Action arguments
 
@@ -152,6 +153,7 @@ Changing a value or checked property does not synthesize a native `input` or `ch
 | `set-state(key,value)` | Writes a shared value. |
 | `toggle-state(key)` | Flips a shared value to a boolean. |
 | `increment(key,[step])` | Adds a finite number. The default starting value is zero and the default step is one. Use a negative step to subtract. |
+| `submit-json(key,[method])` | Submit a form as same-origin multipart data and store its JSON result, loading status, or error. |
 | `load-json(url,key)` | Performs a same-origin HTTP GET and stores the JSON result under the key. Redirects and unsuccessful responses are treated as errors. |
 | `emit(eventName,[detail])` | Dispatches a bubbling custom event on the target. Detail can be a scalar, an argument reference, or a JSON object. |
 | `wait(duration)` | Waits before the next stage. In a comma group it runs alongside the other actions. |
@@ -180,7 +182,7 @@ Preset arguments are `(duration, delay, easing, iterations)`. The default durati
 
 ## State and bindings
 
-State belongs to a single runtime and lives in memory. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
+State lives in memory. Mark a component with `data-fx-scope` to give each instance separate state and targets. The nearest scope owns the bindings and rules inside it. Markup outside scopes uses the shared runtime state. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
 
 ```html
 <section data-fx-state='{"open":false,"tab":"overview"}'>
@@ -237,7 +239,7 @@ runtime.destroy();
 | `options.respectReducedMotion` | Defaults to true. Respects the browser's reduced-motion preference. |
 | `options.onError` | Receives `{ error, element, rule }`. Without a callback, an invalid or failed rule reports a warning. |
 | `options.actions`, `options.effects` | Objects that register extension callbacks before the initial scan. |
-| `getState(key)`, `setState(key,value)` | Read and write one state value. |
+| `getState(key,[element])`, `setState(key,value,[element])` | Read and write shared state or the scope of a supplied element. |
 | `refresh()` | Re-scans the mounted root, including after updates with observation disabled. |
 | `destroy()` | Releases event listeners and observers, aborts pending work, and stops active animations. Previously committed DOM and state changes stay applied. |
 

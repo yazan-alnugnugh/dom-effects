@@ -22,6 +22,7 @@ const pages = [
     { file: 'examples.html', label: 'Examples' },
     { input: 'docs/reference.md', file: 'reference.html', label: 'Reference' },
     { input: 'docs/recipes.md', file: 'recipes.html', label: 'Cookbook' },
+    { input: 'docs/tooling.md', file: 'tooling.html', label: 'Check your HTML' },
 ];
 
 function escape(value) {

@@ -16,6 +16,18 @@ Add the hosted module to your HTML once, then try a class shortcut on a button.
 
 Click the button to play the effect, or try more interactions in the [online playground](https://yazan-alnugnugh.github.io/dom-effects/demo/#examples).
 
+## Install in a bundled app
+
+```sh
+npm install github:yazan-alnugnugh/dom-effects#v0.2.0
+```
+
+```js
+import '@yazan.alnughnugh/dom-effects/auto';
+```
+
+The package includes TypeScript declarations and an [HTML checker](https://yazan-alnugnugh.github.io/dom-effects/docs/tooling.html). See the [changelog](./CHANGELOG.md) for release and upgrade details.
+
 ## Class shortcuts
 
 ```html
@@ -98,7 +110,7 @@ Use native event names such as `click`, `dblclick`, `pointerdown`, `touchstart`,
 
 ## State and bindings
 
-Initialize named values with JSON in `data-fx-state`. Bind a value with `data-fx-bind` so other elements can react. An initial value only seeds a key that has no value yet. State belongs to one mounted runtime.
+Initialize named values with JSON in `data-fx-state`. Bind a value with `data-fx-bind` so other elements can react. An initial value only seeds a key that has no value yet. Add [data-fx-scope](https://yazan-alnugnugh.github.io/dom-effects/docs/rule-scope.html) to repeat components with independent state and targets.
 
 ```html
 <section data-fx-state='{"open":false,"count":0,"name":""}'>
@@ -125,6 +137,8 @@ Action arguments can read `$value`, `$checked`, `$key`, `$detail.path`, and `$st
 ```
 
 `load-json` performs a same-origin GET, parses the JSON body, and stores it in state. A newer run of the same rule aborts an in-flight request. Use the error callback when extending the runtime to surface network failures.
+
+Use [submit-json](https://yazan-alnugnugh.github.io/dom-effects/docs/action-submit-json.html) to send a same-origin form and bind loading, success, and validation errors.
 
 ## Effects and actions
 

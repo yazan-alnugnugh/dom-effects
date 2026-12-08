@@ -1,8 +1,7 @@
 {
   "name": "@yazan.alnughnugh/dom-effects",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "private": true,
   "type": "module",
   "description": "Declarative browser events, effects, and DOM actions using HTML attributes and classes.",
   "homepage": "https://yazan-alnugnugh.github.io/dom-effects/",
@@ -14,24 +13,45 @@
     "url": "https://github.com/yazan-alnugnugh/dom-effects/issues"
   },
   "exports": {
-    ".": "./src/index.js",
-    "./auto": "./src/auto.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./auto": {
+      "types": "./src/auto.d.ts",
+      "default": "./src/auto.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "dom-effects-check": "./cli/check.js"
   },
   "files": [
-    "src/"
+    "src/",
+    "cli/",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test",
+    "test:types": "tsc -p tsconfig.types.json",
     "demo": "node scripts/build-site.js && node scripts/serve-demo.js",
-    "docs:build": "node scripts/build-site.js"
+    "docs:build": "node scripts/build-site.js",
+    "test:browser": "npm run docs:build && playwright test"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
+    "@playwright/test": "1.56",
     "github-slugger": "^2.0.0",
     "highlight.js": "^11.11.1",
     "jsdom": "^26.1.0",
-    "marked": "^16.4.2"
+    "marked": "^16.4.2",
+    "typescript": "5.9"
+  },
+  "dependencies": {
+    "parse5": "^7.3.0"
   }
 }

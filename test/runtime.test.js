@@ -233,3 +233,131 @@ test('observer events expose measured data and only emit leave after entering', 
     callbacks.ResizeObserver([{ target, contentRect: { width: 260, height: 120 } }]);
     assert.equal(page.runtime.getState('width'), 260);
 });
+
+test('isolates state, bindings and targets in markup, including nested scopes', async t => {
+    const page = fixture(t, `
+        <main data-fx-state='{"count":99}'>
+            <button id="outer" data-fx="click: text(Outer) -> ref(status)"></button>
+            <output data-fx-ref="status">Outside</output>
+            <section id="first" data-fx-scope data-fx-state='{"count":0}'>
+                <button data-fx="click: increment(count), add-class(active) -> ref(status)"></button>
+                <output data-fx-ref="status" data-fx-bind="text: count"></output>
+                <div data-fx-scope data-fx-state='{"count":8}'>
+                    <output data-fx-ref="status" data-fx-bind="text: count"></output>
+                </div>
+            </section>
+            <section id="second" data-fx-scope data-fx-state='{"count":0}'>
+                <button data-fx="click.state(count,0): increment(count), add-class(active) -> ref(status)"></button>
+                <output data-fx-ref="status" data-fx-bind="text: count"></output>
+            </section>
+        </main>
+    `);
+    page.select('#outer').click();
+    page.select('#first button').click();
+    page.select('#second button').click();
+    page.select('#second button').click();
+    await tick();
+    assert.deepEqual([...page.window.document.querySelectorAll('output')].map(node => node.textContent),
+        ['Outer', '1', '8', '1']);
+    assert.equal(page.window.document.querySelectorAll('output.active').length, 2);
+    assert.equal(page.runtime.getState('count'), 99);
+    assert.equal(page.runtime.getState('count', page.select('#first')), 1);
+    page.runtime.setState('count', 5, page.select('#second'));
+    assert.equal(page.select('#second output').textContent, '5');
+});
+
+test('observes cloned components and reconnects moved bindings and running rules to their scope', async t => {
+    const page = fixture(t, `
+        <section id="first" data-fx-scope data-fx-state='{"count":0}'>
+            <button data-fx="click: wait(30ms) | increment(count)"></button>
+            <output data-fx-bind="text: count"></output>
+        </section>
+    `);
+    const first = page.select('#first');
+    const second = first.cloneNode(true);
+    second.id = 'second';
+    page.window.document.body.append(second);
+    await tick();
+    const button = first.querySelector('button');
+    button.click();
+    second.append(button);
+    await tick(50);
+    assert.equal(page.runtime.getState('count', first), 0);
+    assert.equal(page.runtime.getState('count', second), 0);
+    button.click();
+    await tick(50);
+    assert.equal(second.querySelector('output').textContent, '1');
+    assert.equal(first.querySelector('output').textContent, '0');
+    second.removeAttribute('data-fx-scope');
+    await tick();
+    page.runtime.setState('count', 9);
+    assert.equal(second.querySelector('output').textContent, '9');
+    assert.equal(first.querySelector('output').textContent, '0');
+    assert.deepEqual(page.errors, []);
+});
+
+test('submits multipart values, parses error and success JSON, and ignores superseded responses', async t => {
+    const requests = [];
+    const page = fixture(t, `
+        <form action="/save" method="post"
+            data-fx-state='{"save":{"status":"idle"}}' data-fx="submit.prevent: submit-json(save)">
+            <input name="name" value="Original" required>
+            <button type="submit" name="mode" value="create">Save</button>
+            <output data-fx-bind="text: save.status"></output>
+        </form>
+    `, { prepare(window) {
+        window.fetch = (url, options) => new Promise(resolve => requests.push({ url, options, resolve }));
+    } });
+    const form = page.select('form');
+    const submitter = page.select('button');
+    form.requestSubmit(submitter);
+    assert.equal(page.select('output').textContent, 'loading');
+    assert.equal(requests[0].url.href, 'https://demo.example/save');
+    assert.equal(requests[0].options.method, 'POST');
+    assert.equal(requests[0].options.body.get('name'), 'Original');
+    assert.equal(requests[0].options.body.get('mode'), 'create');
+
+    page.select('input').value = 'Updated';
+    form.requestSubmit(submitter);
+    assert.equal(requests[0].options.signal.aborted, true);
+    assert.equal(requests[1].options.body.get('name'), 'Updated');
+    requests[1].resolve(new Response('{"errors":{"name":"Already taken"}}', {
+        status: 422, headers: { 'Content-Type': 'application/problem+json' },
+    }));
+    await tick();
+    assert.equal(page.select('output').textContent, 'error');
+    assert.equal(page.runtime.getState('save').data.errors.name, 'Already taken');
+    assert.equal(page.runtime.getState('save').httpStatus, 422);
+    requests[0].resolve(new Response('{"name":"Stale"}', { headers: { 'Content-Type': 'application/json' } }));
+    await tick();
+    assert.equal(page.runtime.getState('save').status, 'error');
+
+    form.requestSubmit(submitter);
+    requests[2].resolve(new Response(null, { status: 204 }));
+    await tick();
+    assert.deepEqual(page.runtime.getState('save'), { status: 'success', data: null, error: null, httpStatus: 204 });
+    assert.deepEqual(page.errors, []);
+});
+
+test('rejects cross-origin submissions and reports network and invalid response failures as form state', async t => {
+    const page = fixture(t, `
+        <form action="https://other.example/save" data-fx="submit.prevent: submit-json(save,PATCH)">
+            <input name="name" value="Test"><button type="submit">Save</button>
+        </form>
+    `, { prepare(window) {
+        window.fetch = () => { throw new TypeError('Offline'); };
+    } });
+    const form = page.select('form');
+    form.requestSubmit();
+    await tick();
+    assert.match(page.errors[0], /same-origin/);
+    form.action = '/save';
+    form.requestSubmit();
+    await tick();
+    assert.equal(page.runtime.getState('save').status, 'error');
+    assert.match(page.runtime.getState('save').error, /could not be completed/);
+    page.window.fetch = async () => new Response('broken', { headers: { 'Content-Type': 'application/json' } });
+    form.requestSubmit();
+    await tick();
+    assert.match(page.runtime.getState('save').error, /invalid JSON/);
+});

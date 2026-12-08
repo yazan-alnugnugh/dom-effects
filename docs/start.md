@@ -25,6 +25,16 @@ Copy the library’s `src` folder into your project and serve the page over HTTP
 
 The module mounts the runtime on the document. The example snippets on this site assume you already loaded it. When an app manages its own mount lifecycle, see [createEffects()](./api-create-effects.html).
 
+For a bundled app, install a versioned release and import the automatic entry point.
+
+```sh
+npm install github:yazan-alnugnugh/dom-effects#v0.2.0
+```
+
+```js
+import '@yazan.alnughnugh/dom-effects/auto';
+```
+
 ## Class shortcuts
 
 Use a class for a preset animation on the same element that handles the event.
@@ -70,6 +80,14 @@ Seed a value with `data-fx-state`, change it with an action, and display it with
 
 See [state and bindings](./examples.html#bindings) for forms, visibility, classes, and attributes.
 
+### Repeat a component with independent state
+
+Add [data-fx-scope](./rule-scope.html) to each copy of a menu, dialog, or form. Each instance can reuse names like `open` and `ref(panel)` independently.
+
+### Submit a form
+
+Use [submit-json](./action-submit-json.html) to send form values to a same-origin endpoint, disable the submit button while the request runs, and bind server errors.
+
 ## Effects and actions
 
 Use actions to update the DOM, forms, or shared state. Use effects to animate changes. A [parallel stage](./rule-parallel.html) starts several behaviors together, while [sequential stages](./rule-sequence.html) wait for each stage to finish.
@@ -77,6 +95,10 @@ Use actions to update the DOM, forms, or shared state. Use effects to animate ch
 ## Extend or mount a smaller tree
 
 The [JavaScript API](./examples.html#runtime) shows how to manage a runtime, register extensions, and mount on isolated roots.
+
+## Check markup
+
+Use the [HTML checker](./tooling.html) for diagnostics you can use in your editor terminal or CI.
 
 ## Scope
 

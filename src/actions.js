@@ -1,3 +1,4 @@
+import { requestJSON, sameOriginURL, submitForm } from './requests.js';
 import { parseTime } from './parser.js';
 
 const attrPattern = /^(?:aria-[a-z][\w-]*|data-[a-z][\w-]*|role|title|tabindex|hidden|disabled|readonly|required|open|inert)$/i;
@@ -137,19 +138,14 @@ export const actions = new Map([
         return play(element, () => ({ channel, keyframes: [{ [channel]: from }, { [channel]: to }] }), timing);
     }],
     ['load-json', async context => {
-        const url = new context.window.URL(String(valueAt(context, 0)), context.window.document.baseURI);
-        if (url.origin !== context.window.location.origin || !['http:', 'https:'].includes(url.protocol)) {
-            throw new Error('load-json accepts same-origin HTTP or HTTPS URLs.');
-        }
+        const url = sameOriginURL(context.window, valueAt(context, 0), 'load-json');
         const key = requireName(context.args[1]);
-        const response = await context.window.fetch(url, {
-            credentials: 'same-origin', redirect: 'error', signal: context.signal,
-            headers: { Accept: 'application/json' },
-        });
+        const response = await requestJSON(context.window, url, context.signal);
         if (!response.ok) throw new Error('JSON request failed with status ' + response.status);
         const data = await response.json();
         if (!context.signal.aborted) context.setState(key, data);
     }],
+    ['submit-json', context => submitForm(context, requireName(context.args[0]), context.args[1])],
     ['copy-text', async context => {
         const value = context.args.length ? display(valueAt(context, 0)) : context.element.textContent;
         if (!context.window.navigator.clipboard) throw new Error('Clipboard access requires a supported secure context.');
@@ -157,4 +153,4 @@ export const actions = new Map([
     }],
 ]);
 
-export const stateActions = new Set(['set-state', 'toggle-state', 'increment', 'wait', 'load-json']);
+export const stateActions = new Set(['set-state', 'toggle-state', 'increment', 'wait', 'load-json', 'submit-json']);

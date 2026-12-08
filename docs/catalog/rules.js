@@ -1,6 +1,8 @@
+import { scopePage } from './components.js';
 import { control, demo, html, result, status, topic } from './examples.js';
 
 export const rulePages = [
+    scopePage,
     topic('rule-class', 'Class shortcuts', 'Apply an effect directly to an element with a class token.', 'event.effect.duration', [
         html('Animate a button on click', '<!-- Use dots or hyphens within the effect name. -->\n<button type="button" class="click.slide.up.300ms">Slide up</button>', 'Click the button to animate it.'),
         html('Fade in on hover', '<!-- Keep the trigger visible and animate a separate target with data-fx. -->\n'
