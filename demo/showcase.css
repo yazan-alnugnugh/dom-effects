@@ -178,10 +178,9 @@
 .exhibit-heading h2 { margin: 0; }
 .exhibit-heading p { margin: .45rem 0 0; }
 .exhibit-heading > a { font-weight: 700; font-size: .9rem; }
-.playground .grid { gap: .85rem; }
+.playground .grid { align-items: start; gap: .85rem; }
 .exhibit {
-    grid-template-rows: auto minmax(10rem, 1fr) auto auto;
-    align-content: start;
+    grid-template-rows: none;
     padding: .85rem;
     border-radius: .95rem;
     box-shadow: 0 .22rem .65rem #2345340a;
