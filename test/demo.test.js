@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { renderPlayground } from '../scripts/render-playground.js';
 import { createEffects } from '../src/index.js';
 
 test('each playground card keeps its rule preview and copies the annotated HTML', async t => {
     const source = await readFile(new URL('../demo/index.html', import.meta.url), 'utf8');
-    const { window } = new JSDOM(source, { url: 'https://demo.example/' });
+    const { window } = new JSDOM(renderPlayground(source), { url: 'https://demo.example/' });
     const copied = [];
     const errors = [];
     Object.defineProperty(window.navigator, 'clipboard', {
@@ -15,8 +16,8 @@ test('each playground card keeps its rule preview and copies the annotated HTML'
     const runtime = createEffects(window.document, { onError: issue => errors.push(issue.error.message) });
     t.after(() => { runtime.destroy(); window.close(); });
 
-    const cards = [...window.document.querySelectorAll('#examples .card')];
-    assert.equal(cards.length, 6);
+    const cards = [...window.document.querySelectorAll('.signal-box, #examples .card')];
+    assert.equal(cards.length, 7);
     for (const card of cards) {
         assert(card.querySelector('.example-quick code').textContent.includes('('));
         const details = card.querySelector('details');

@@ -10,6 +10,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import { Marked, Renderer } from 'marked';
 import { groups, topics } from '../docs/catalog/index.js';
 import { previewStyles } from '../docs/catalog/preview-styles.js';
+import { renderPlayground } from './render-playground.js';
 
 for (const [name, grammar] of Object.entries({ bash, css, javascript, xml })) {
     highlight.registerLanguage(name, grammar);
@@ -104,11 +105,22 @@ function renderTopic(topic, group) {
 }
 
 function renderIndex() {
+    const featured = [
+        ['../demo/', 'Launch a signal', 'Trigger a custom event and watch an animation sequence reach its target.'],
+        ['./rule-scope.html', 'Run independent components', 'Try two menus and two dialogs that reuse the same state keys and references.'],
+        ['./effect-fade-in.html', 'Explore an animation preset', 'Play the effect, inspect its timing, and copy the markup.'],
+    ];
+    const spotlight = '<section aria-labelledby="featured"><h2 id="featured">Start with a live example</h2>'
+        + '<ul class="topic-index spotlight">' + featured.map(([href, title, description]) =>
+            '<li><a href="' + href + '"><strong>' + title + ' <span aria-hidden="true">↗</span></strong><span>'
+            + description + '</span></a></li>').join('') + '</ul></section>';
     const article = '<h1>Examples</h1><p class="doc-lead">Explore a feature, try it in the browser, and copy the markup into your project.</p>'
+        + spotlight
         + groups.map(group => '<section aria-labelledby="' + group.id + '"><h2 id="' + group.id + '">' + group.label + '</h2>'
             + '<ul class="topic-index">' + group.pages.map(item => '<li><a href="./' + item.id + '.html"><strong>' + escape(item.title)
                 + '</strong><span>' + escape(item.summary) + '</span></a></li>').join('') + '</ul></section>').join('');
-    return { article, headings: groups.map(group => ({ id: group.id, label: group.label, depth: 2 })) };
+    return { article, headings: [{ id: 'featured', label: 'Start with a live example', depth: 2 },
+        ...groups.map(group => ({ id: group.id, label: group.label, depth: 2 }))] };
 }
 
 function navLink(item, current) {
@@ -184,6 +196,8 @@ function audioFixture() {
 await mkdir(join(output, 'docs'), { recursive: true });
 await cp(join(root, 'src'), join(output, 'src'), { recursive: true });
 await cp(join(root, 'demo'), join(output, 'demo'), { recursive: true });
+const playground = await readFile(join(root, 'demo/index.html'), 'utf8');
+await writeFile(join(output, 'demo/index.html'), renderPlayground(playground));
 for (const file of ['styles.css', 'navigation.js']) {
     await cp(join(root, 'docs', file), join(output, 'docs', file));
 }

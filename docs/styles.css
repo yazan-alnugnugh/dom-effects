@@ -105,13 +105,27 @@ body { background: var(--page); }
 .doc-snippet :is(.hljs-name, .hljs-keyword, .hljs-selector-class, .hljs-selector-id, .hljs-selector-tag) { color: #a7e8c2; }
 .doc-snippet :is(.hljs-attr, .hljs-attribute, .hljs-title) { color: #b8defc; }
 .doc-snippet :is(.hljs-string, .hljs-number, .hljs-literal) { color: #ffdcaa; }
-.live-example { margin-top: .95rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+.live-example {
+    margin-top: .95rem;
+    border: 1px solid #cdded0;
+    border-radius: .8rem;
+    background: #f8fbf6;
+}
 .live-label {
     padding: .55rem .85rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--accent);
+    border-bottom: 1px solid #dce9dd;
+    color: #20583e;
     font-size: .78rem;
     font-weight: 750;
+}
+.live-label::before {
+    content: "";
+    display: inline-block;
+    width: .42rem;
+    aspect-ratio: 1;
+    margin-inline-end: .48rem;
+    border-radius: 50%;
+    background: #3c875f;
 }
 .preview-stage { padding: clamp(.85rem, 3vw, 1.65rem); min-width: 0; overflow-wrap: anywhere; }
 .preview-stage button { margin: .12rem .15rem .12rem 0; max-width: 100%; }
@@ -146,7 +160,26 @@ body { background: var(--page); }
     color: var(--accent);
     font-weight: 750;
 }
-.motion-tile { display: grid; width: 5rem; height: 5rem; margin: 1.1rem auto .2rem; background: #cae6d6; font-size: 1.3rem; }
+.motion-tile {
+    display: grid;
+    width: 5rem;
+    height: 5rem;
+    margin: 1.1rem auto .2rem;
+    border: 1px solid #9accb1;
+    border-radius: 1.1rem;
+    color: #fff;
+    background: radial-gradient(circle at 28% 15%, #82c59e, #277455 62%, #174832);
+    box-shadow: 0 .55rem 1.3rem #235c4546, inset 0 1px 0 #ffffff88;
+    font-size: 1.3rem;
+}
+.preview-stage:has(.motion-tile) {
+    overflow: hidden;
+    border-radius: 0 0 .75rem .75rem;
+    background: radial-gradient(ellipse at 50% 100%, #d1ead8, transparent 65%), #eef5ec;
+}
+.topic-index.spotlight a { background: #173a2c; color: #eff8ec; border-color: #35614b; }
+.topic-index.spotlight a:hover { background: #25523d; border-color: #6a9f82; }
+.topic-index.spotlight span { color: #d9eadc; }
 #css-tile { transition: transform .25s ease; }
 #css-tile.shifted { transform: translateX(2rem); }
 .css-pulse { animation: docs-pulse .35s ease; }

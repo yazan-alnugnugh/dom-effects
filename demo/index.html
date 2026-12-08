@@ -3,250 +3,178 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Try declarative DOM events, animations, and state bindings in a local playground.">
-    <title>DOM Effects playground</title>
+    <meta name="description" content="Try DOM Effects in a live playground for HTML animations, state, and browser interactions.">
+    <title>Playground · DOM Effects</title>
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./showcase.css">
     <script type="module" src="../src/auto.js"></script>
 </head>
-<body data-fx-state='{"tab":"rules","count":0,"name":""}'>
+<body class="playground">
+    <a class="play-skip" href="#top">Skip to playground</a>
     <header class="site-header">
         <div class="wrap nav">
-            <a class="brand" href="#top">DOM Effects</a>
-            <nav aria-label="Playground"><a href="#examples">Examples</a><a href="#syntax">Syntax</a><a href="../docs/">Documentation</a></nav>
+            <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span> DOM Effects</a>
+            <nav aria-label="Playground"><a href="#examples">Examples</a><a href="#syntax">Syntax</a><a href="../docs/">Docs <span aria-hidden="true">↗</span></a></nav>
         </div>
     </header>
 
     <main id="top">
         <section class="hero wrap" aria-labelledby="headline">
             <div class="hero-copy">
-                <p class="eyebrow">Vanilla JavaScript library</p>
-                <h1 id="headline">Put the interaction in the markup.</h1>
-                <p class="intro">Connect DOM events to animations, actions, and shared state. Try each example, then copy its HTML pattern.</p>
-                <a class="primary button" href="#examples">Try the examples</a>
+                <p class="eyebrow">Interactive playground</p>
+                <h1 id="headline">Make HTML <em>move.</em></h1>
+                <p class="intro">Write the interaction where it happens. One HTML attribute can animate another element, update state, and run a sequence.</p>
+                <div class="hero-links">
+                    <a class="primary button" href="#examples">Explore the examples <span aria-hidden="true">↓</span></a>
+                    <a href="../docs/">Read the docs <span aria-hidden="true">↗</span></a>
+                </div>
             </div>
-            <div class="hero-demo">
-                <div class="hero-example">
-                    <button class="trigger" type="button"
-                        data-fx="hover: show, fade-in(450ms), slide-up(450ms) -> #preview; hover-out: fade-out(180ms) | hide -> #preview">
-                        Hover or focus here
-                    </button>
-                    <div class="preview-slot">
-                        <p id="preview" class="preview" hidden>One event. Two effects on another element.</p>
+
+            <article class="signal-box" aria-labelledby="signal-title">
+                <div class="signal-console" data-example="signal" data-fx-scope data-fx-state='{"phase":"standby"}'
+                    data-fx="lab:launch: set-state(phase,transmitting), animate(scale,0.35,1.2,850ms), animate(opacity,0.96,0,850ms) | set-state(phase,received) -> ref(wave)">
+                    <!-- The receiver owns the sequence. Launch again to restart it. -->
+                    <div class="signal-head">
+                        <h2 id="signal-title">Signal console</h2>
+                        <p class="signal-status" role="status">
+                            <span data-fx-bind="visible: phase(standby)">Standby</span>
+                            <span data-fx-bind="visible: phase(transmitting)" hidden>Transmitting</span>
+                            <span data-fx-bind="visible: phase(received)" hidden>Signal received</span>
+                        </p>
                     </div>
+                    <div class="radar" aria-hidden="true">
+                        <div class="radar-core">✳</div>
+                        <span class="radar-ring outer"></span><span class="radar-ring inner"></span>
+                        <span class="radar-wave" data-fx-ref="wave"></span>
+                        <span class="radar-beacon" data-fx-bind="class(connected): phase(received)"></span>
+                    </div>
+                    <div class="signal-controls">
+                        <!-- This click emits an event that bubbles to the console. -->
+                        <button class="signal-launch" type="button" data-fx="click: emit(lab:launch)"><span aria-hidden="true">↗</span> Launch signal</button>
+                        <span>Replay at any time</span>
+                    </div>
+                    <!-- The same state that powers the radar highlights the corresponding rule. -->
+                    <ol class="signal-trace example-quick" aria-label="Rule preview">
+                        <li data-fx-bind="class(stage-current): phase(standby)"><span>On click</span><code>emit(lab:launch)</code></li>
+                        <li data-fx-bind="class(stage-current): phase(transmitting)"><span>In flight</span><code>animate(scale,0.35,1.2,850ms)</code></li>
+                        <li data-fx-bind="class(stage-current): phase(received)"><span>On arrival</span><code>set-state(phase,received)</code></li>
+                    </ol>
                 </div>
-                <div class="hero-code">
-                    <p class="example-label">The trigger's HTML</p>
-                    <pre><code>&lt;button
-  data-fx="hover: show, fade-in(450ms),
-    slide-up(450ms) -&gt; #preview"&gt;
-  Hover or focus here
-&lt;/button&gt;</code></pre>
+                <div class="signal-code">
+                    <!-- source:signal -->
                 </div>
-            </div>
+            </article>
         </section>
 
         <section id="examples" class="examples wrap" aria-labelledby="examples-title">
-            <div class="section-title"><h2 id="examples-title">Interaction examples</h2></div>
+            <div class="exhibit-heading">
+                <div><h2 id="examples-title">Try the interactions</h2><p>Play with each example, then open the HTML that makes it work.</p></div>
+                <a href="../docs/examples.html">Browse the full example catalog <span aria-hidden="true">↗</span></a>
+            </div>
             <div class="grid">
-                <article class="card">
-                    <div><h3>Keep state in sync</h3><p>Change a value once. Both outputs update automatically.</p></div>
-                    <div class="demo-area counter">
-                        <button type="button" aria-label="Decrease count" data-fx="click: increment(count,-1)">&minus;</button>
-                        <output aria-label="Current count" data-fx-bind="text: count">0</output>
-                        <button type="button" aria-label="Increase count" data-fx="click: increment(count)">+</button>
-                        <small>Mirror <span data-fx-bind="text: count">0</span></small>
+                <article class="card exhibit count-card" id="state">
+                    <header><span class="category">Shared state</span><h3>Synchronize two displays</h3><p>Two readouts update from the same value.</p></header>
+                    <div class="exhibit-stage meter" data-example="counter" data-fx-scope data-fx-state='{"count":3}'>
+                        <!-- Both readouts subscribe to the same scoped count. -->
+                        <div class="meter-main">
+                            <span>Signals sent</span>
+                            <output aria-label="Signals sent" data-fx-bind="text: count">3</output>
+                        </div>
+                        <div class="meter-side">
+                            <span>Mirror <b data-fx-bind="text: count">3</b></span>
+                            <div class="stepper">
+                                <button type="button" aria-label="Decrease count" data-fx="click: increment(count,-1)">−</button>
+                                <button type="button" aria-label="Increase count" data-fx="click: increment(count), pulse(300ms) -> parent">+</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>data-fx="click: increment(count)"
+                    <pre class="example-quick" aria-label="Rule preview"><code>increment(count)
 data-fx-bind="text: count"</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Keep state in sync</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #counter-html">Copy HTML</button>
-                        </div>
-                        <pre tabindex="0" aria-label="Keep state in sync HTML"><code id="counter-html">&lt;!-- Seed the shared count once when this element is discovered. --&gt;
-&lt;div data-fx-state='{"count":0}'&gt;
-  &lt;!-- The negative step subtracts from the same count that the plus button updates. --&gt;
-  &lt;button type="button" aria-label="Decrease count"
-    data-fx="click: increment(count,-1)"&gt;−&lt;/button&gt;
-  &lt;!-- The output and the mirror both read count and update together. --&gt;
-  &lt;output aria-label="Current count"
-    data-fx-bind="text: count"&gt;0&lt;/output&gt;
-  &lt;button type="button" aria-label="Increase count"
-    data-fx="click: increment(count)"&gt;+&lt;/button&gt;
-  &lt;small&gt;Mirror &lt;span data-fx-bind="text: count"&gt;0&lt;/span&gt;&lt;/small&gt;
-&lt;/div&gt;</code></pre>
-                        </details>
-                    </div>
+                    <!-- source:counter -->
                 </article>
-                <article class="card">
-                    <div><h3>Switch between panels</h3><p>State controls visibility and the pressed state of both buttons.</p></div>
-                    <div class="demo-area">
-                        <div class="segments" role="group" aria-label="Panel selection">
-                            <button type="button" data-fx="click: set-state(tab,rules)" data-fx-bind="attr(aria-pressed): tab(rules)">Rules</button>
-                            <button type="button" data-fx="click: set-state(tab,targets)" data-fx-bind="attr(aria-pressed): tab(targets)">Targets</button>
+
+                <article class="card exhibit panels-card" id="panels">
+                    <header><span class="category">Conditional bindings</span><h3>Switch observation mode</h3><p>One state value swaps the view and its active control.</p></header>
+                    <div class="exhibit-stage detector" data-example="panels" data-fx-scope data-fx-state='{"mode":"stars"}'>
+                        <!-- A shared key controls both the pressed and visible states. -->
+                        <div class="segments" role="group" aria-label="Observation mode">
+                            <button type="button" aria-pressed="true" data-fx="click: set-state(mode,stars), fade-in(300ms) -> ref(stars)" data-fx-bind="attr(aria-pressed): mode(stars)">Stars</button>
+                            <button type="button" aria-pressed="false" data-fx="click: set-state(mode,spectrum), fade-in(300ms) -> ref(spectrum)" data-fx-bind="attr(aria-pressed): mode(spectrum)">Spectrum</button>
                         </div>
-                        <p class="panel-message" data-fx-bind="visible: tab(rules)">Rules define when behavior starts.</p>
-                        <p class="panel-message" data-fx-bind="visible: tab(targets)" hidden>Select any matching element in the mounted root.</p>
-                    </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>data-fx="click: set-state(tab,targets)"
-data-fx-bind="visible: tab(targets)"</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Switch between panels</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #panels-html">Copy HTML</button>
+                        <div class="detector-view star-view" data-fx-ref="stars" data-fx-bind="visible: mode(stars)">
+                            <span class="constellation" aria-hidden="true">✷</span><span>Star field</span>
                         </div>
-                        <pre tabindex="0" aria-label="Switch between panels HTML"><code id="panels-html">&lt;!-- Choose the initial panel before installing the bindings. --&gt;
-&lt;div data-fx-state='{"tab":"rules"}'&gt;
-  &lt;!-- Each button sets tab and binds its pressed state to a matching value. --&gt;
-  &lt;div role="group" aria-label="Panel selection"&gt;
-    &lt;button type="button" data-fx="click: set-state(tab,rules)"
-      data-fx-bind="attr(aria-pressed): tab(rules)"&gt;Rules&lt;/button&gt;
-    &lt;button type="button" data-fx="click: set-state(tab,targets)"
-      data-fx-bind="attr(aria-pressed): tab(targets)"&gt;Targets&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;!-- visible displays the panel only when tab matches its value. --&gt;
-  &lt;p data-fx-bind="visible: tab(rules)"&gt;Rules define when behavior starts.&lt;/p&gt;
-  &lt;p data-fx-bind="visible: tab(targets)" hidden&gt;
-    Select any matching element in the mounted root.
-  &lt;/p&gt;
-&lt;/div&gt;</code></pre>
-                        </details>
+                        <div class="detector-view spectrum-view" data-fx-ref="spectrum" data-fx-bind="visible: mode(spectrum)" hidden>
+                            <span class="spectrum" aria-hidden="true"></span><span>Light spectrum</span>
+                        </div>
                     </div>
+                    <pre class="example-quick" aria-label="Rule preview"><code>set-state(mode,spectrum)
+data-fx-bind="visible: mode(spectrum)"</code></pre>
+                    <!-- source:panels -->
                 </article>
-                <article class="card">
-                    <div><h3>Sequence a notification</h3><p>Show, animate, wait, and hide a different element.</p></div>
-                    <div class="demo-area flow">
-                        <button class="primary" type="button"
-                            data-fx="click: show, fade-in(180ms), slide-up(180ms) | wait(1.5s) | fade-out(200ms) | hide -> #toast">
-                            Show notice
-                        </button>
-                        <div class="notification-space"><p id="toast" class="notice" role="status" hidden>Changes saved.</p></div>
-                    </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>show, fade-in(180ms), slide-up(180ms)
-| wait(1.5s) | fade-out(200ms) | hide</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Sequence a notification</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #notification-html">Copy HTML</button>
+
+                <article class="card exhibit sequence-card" id="sequence">
+                    <header><span class="category">Animation sequence</span><h3>Send a brief transmission</h3><p>Show a message, hold it, then let it disappear.</p></header>
+                    <div class="exhibit-stage relay" data-example="notice" data-fx-scope>
+                        <!-- Commas run together. Pipes wait for the current stage. -->
+                        <button type="button" data-fx="click: show, fade-in(240ms), slide-up(240ms) | wait(2s) | fade-out(260ms) | hide -> ref(notice)">Send transmission <span aria-hidden="true">↗</span></button>
+                        <div class="relay-slot">
+                            <p class="relay-notice" role="status" data-fx-ref="notice" hidden><span aria-hidden="true">✓</span> Transmission received</p>
                         </div>
-                        <pre tabindex="0" aria-label="Sequence a notification HTML"><code id="notification-html">&lt;!-- Commas start the reveal effects together. Each pipe starts a later stage. --&gt;
-&lt;button type="button"
-  data-fx="click: show, fade-in(180ms), slide-up(180ms)
-    | wait(1.5s)
-    | fade-out(200ms)
-    | hide -&gt; #toast"&gt;
-  Show notice
-&lt;/button&gt;
-&lt;!-- The arrow targets this notice. It starts hidden and is hidden again after fading out. --&gt;
-&lt;p id="toast" role="status" hidden&gt;Changes saved.&lt;/p&gt;</code></pre>
-                        </details>
                     </div>
+                    <pre class="example-quick" aria-label="Rule preview"><code>show, fade-in(240ms), slide-up(240ms)
+| wait(2s) | fade-out(260ms) | hide</code></pre>
+                    <!-- source:notice -->
                 </article>
-                <article class="card">
-                    <div><h3>Bind an input</h3><p>Read the changed field and mirror it as safe text.</p></div>
-                    <div class="demo-area flow">
-                        <label for="name">Display name</label>
-                        <input id="name" placeholder="Type a name" data-fx="input: set-state(name,$value)">
-                        <output class="name-output" aria-label="Name preview" data-fx-bind="text: name"></output>
+
+                <article class="card exhibit badge-card" id="input">
+                    <header><span class="category">Input binding</span><h3>Make a crew pass</h3><p>Your call sign appears on the pass as you type.</p></header>
+                    <div class="exhibit-stage badge-stage" data-example="badge" data-fx-scope data-fx-state='{"callSign":"Nova"}'>
+                        <label for="call-sign">Call sign</label>
+                        <!-- Write the input into state, then render it as plain text. -->
+                        <input id="call-sign" maxlength="24" autocomplete="off" value="Nova" data-fx="input: set-state(callSign,$value)">
+                        <div class="crew-pass"><span class="pass-mark" aria-hidden="true">✳</span><div><span>Crew pass</span><output aria-label="Crew pass name" data-fx-bind="text: callSign">Nova</output></div></div>
                     </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>data-fx="input: set-state(name,$value)"
-data-fx-bind="text: name"</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Bind an input</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #input-html">Copy HTML</button>
-                        </div>
-                        <pre tabindex="0" aria-label="Bind an input HTML"><code id="input-html">&lt;label for="name"&gt;Display name&lt;/label&gt;
-&lt;!-- $value reads the current input value whenever the user types. --&gt;
-&lt;input id="name" placeholder="Type a name"
-  data-fx="input: set-state(name,$value)"&gt;
-&lt;!-- Bind the shared name as plain text, so typed markup is displayed literally. --&gt;
-&lt;output aria-label="Name preview" data-fx-bind="text: name"&gt;&lt;/output&gt;</code></pre>
-                        </details>
-                    </div>
+                    <pre class="example-quick" aria-label="Rule preview"><code>set-state(callSign,$value)
+data-fx-bind="text: callSign"</code></pre>
+                    <!-- source:badge -->
                 </article>
-                <article class="card">
-                    <div><h3>Load a JSON file</h3><p>Fetch local data and bind individual fields to the page.</p></div>
-                    <div class="demo-area flow">
-                        <button class="primary" type="button" data-fx="click: load-json(./example.json,library) | show, fade-in(260ms), slide-up(260ms) -> #data-preview">
-                            Load library details
-                        </button>
-                        <div id="data-preview" class="api-data" hidden>
-                            <strong data-fx-bind="text: library.name"></strong>
-                            <span data-fx-bind="text: library.summary"></span>
+
+                <article class="card exhibit data-card" id="json">
+                    <header><span class="category">JSON &amp; bindings</span><h3>Decode a field report</h3><p>Fetch a <a href="./field-report.json">sample JSON record</a> and reveal its fields.</p></header>
+                    <div class="exhibit-stage decoder" data-example="report" data-fx-scope>
+                        <!-- Fetch and bind the payload before revealing the report. -->
+                        <button type="button" data-fx="click: load-json(./field-report.json,report) | show, fade-in(350ms), slide-up(350ms) -> ref(report)">Decode report <span aria-hidden="true">↘</span></button>
+                        <div class="decoder-slot">
+                            <div class="field-report" role="status" data-fx-ref="report" hidden>
+                                <small data-fx-bind="text: report.sector"></small>
+                                <strong data-fx-bind="text: report.finding"></strong>
+                            </div>
                         </div>
                     </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>load-json(./example.json,library)
-data-fx-bind="text: library.name"</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Load a JSON file</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #json-html">Copy HTML</button>
-                        </div>
-                        <pre tabindex="0" aria-label="Load a JSON file HTML"><code id="json-html">&lt;!-- Fetch JSON from the current site. The next stage starts after library has been set. --&gt;
-&lt;button type="button"
-  data-fx="click: load-json(./example.json,library)
-    | show, fade-in(260ms), slide-up(260ms) -&gt; #data-preview"&gt;
-  Load library details
-&lt;/button&gt;
-&lt;!-- Read individual JSON fields through the library state key. --&gt;
-&lt;div id="data-preview" hidden&gt;
-  &lt;strong data-fx-bind="text: library.name"&gt;&lt;/strong&gt;
-  &lt;span data-fx-bind="text: library.summary"&gt;&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-                        </details>
-                    </div>
+                    <pre class="example-quick" aria-label="Rule preview"><code>load-json(./field-report.json,report)
+data-fx-bind="text: report.finding"</code></pre>
+                    <!-- source:report -->
                 </article>
-                <article class="card">
-                    <div><h3>Open a native dialog</h3><p>Use browser focus management and Escape to close.</p></div>
-                    <div class="demo-area flow">
-                        <button class="primary" type="button" data-fx="click: show-dialog, fade-in(160ms) -> #dialog">Open dialog</button>
-                        <dialog id="dialog" aria-labelledby="dialog-title">
-                            <h3 id="dialog-title">A native dialog</h3>
-                            <p>This opens from a rule on a separate button.</p>
-                            <button type="button" autofocus data-fx="click: close-dialog -> closest(dialog)">Close</button>
+
+                <article class="card exhibit dialog-card" id="modal">
+                    <header><span class="category">Native dialog</span><h3>Open the observation hatch</h3><p>Reveal a modal with keyboard focus and Escape built in.</p></header>
+                    <div class="exhibit-stage hatch" data-example="dialog" data-fx-scope>
+                        <div class="hatch-window" aria-hidden="true"></div>
+                        <!-- Open the scoped dialog. Return focus to the opener when the dialog closes. -->
+                        <button type="button" data-fx-ref="opener" data-fx="click: show-dialog, fade-in(220ms) -> ref(hatch)">Open hatch <span aria-hidden="true">↗</span></button>
+                        <dialog class="hatch-dialog" data-fx-ref="hatch" aria-labelledby="hatch-title" data-fx="close: focus -> ref(opener)">
+                            <div class="hatch-view" aria-hidden="true"><span></span></div>
+                            <div class="hatch-content">
+                                <h3 id="hatch-title">View from the station</h3>
+                                <p>Use Escape or the close button to return.</p>
+                                <button type="button" autofocus data-fx="click: close-dialog -> closest(dialog)">Close hatch</button>
+                            </div>
                         </dialog>
                     </div>
-                    <div class="example-code">
-                        <pre class="example-quick" aria-label="Rule preview"><code>click: show-dialog, fade-in(160ms)
--&gt; #dialog</code></pre>
-                        <details class="example-source"
-                        data-fx="html:copied: text(Copied) | wait(1.2s) | text(Copy HTML) -> find(.copy-html)">
-                        <summary><span class="source-icon" aria-hidden="true">&lt;/&gt;</span> View HTML<span class="sr-only"> for Open a native dialog</span></summary>
-                        <div class="source-toolbar">
-                            <button class="copy-html" type="button" aria-live="polite"
-                                data-fx="click: copy-text | emit(html:copied) -> #dialog-html">Copy HTML</button>
-                        </div>
-                        <pre tabindex="0" aria-label="Open a native dialog HTML"><code id="dialog-html">&lt;!-- The external button opens the native dialog and fades it in. --&gt;
-&lt;button type="button" data-fx="click: show-dialog, fade-in(160ms) -&gt; #dialog"&gt;
-  Open dialog
-&lt;/button&gt;
-&lt;!-- Use an accessible label. The browser manages focus and Escape dismissal. --&gt;
-&lt;dialog id="dialog" aria-labelledby="dialog-title"&gt;
-  &lt;h3 id="dialog-title"&gt;A native dialog&lt;/h3&gt;
-  &lt;p&gt;This opens from a rule on a separate button.&lt;/p&gt;
-  &lt;!-- closest(dialog) finds the dialog that contains this button. --&gt;
-  &lt;button type="button" autofocus data-fx="click: close-dialog -&gt; closest(dialog)"&gt;
-    Close
-  &lt;/button&gt;
-&lt;/dialog&gt;</code></pre>
-                        </details>
-                    </div>
+                    <pre class="example-quick" aria-label="Rule preview"><code>show-dialog, fade-in(220ms)
+-> ref(hatch)</code></pre>
+                    <!-- source:dialog -->
                 </article>
             </div>
         </section>
@@ -254,17 +182,18 @@ data-fx-bind="text: library.name"</code></pre>
         <section id="syntax" class="syntax wrap" aria-labelledby="syntax-title">
             <h2 id="syntax-title">Write a rule</h2>
             <div class="syntax-grid">
-                <div><h3>Class shorthand</h3><p>Hover over the outlined area or tab to it. The final number is seconds.</p>
-                    <div class="syntax-reveal"><button type="button" class="syntax-sample hover.fade.in.3">Reveal over 3 seconds</button></div>
-                    <pre><code>class="hover.fade.in.3"</code></pre>
+                <div><h3>Class shortcut</h3><p>Click the star to play the effect on the button itself.</p>
+                    <button type="button" class="syntax-sample click.pulse.500ms"><span aria-hidden="true">✳</span> Pulse</button>
+                    <pre><code>class="click.pulse.500ms"</code></pre>
                 </div>
-                <div><h3>Attribute rules</h3><p>A comma runs actions together. A pipe waits for the current group. An arrow selects the targets.</p>
+                <div><h3>Attribute rules</h3><p>Use a comma to run actions together, a pipe to wait, and an arrow to select a target.</p>
                     <pre><code>event.modifier: first, second
 | third -&gt; .target</code></pre>
+                    <a href="../docs/rule-data-fx.html">Learn the rule syntax <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
         </section>
     </main>
-    <footer class="wrap footer"><span>DOM Effects</span><a href="#top">Back to top</a></footer>
+    <footer class="wrap footer"><span>DOM Effects</span><a href="./showcase.css">Example styles</a><a href="../docs/">Documentation</a><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>
