@@ -1,6 +1,6 @@
 # DOM Effects reference
 
-Use this reference to look up the rule grammar, event options, targets, actions, effects, and runtime API. See the [cookbook](./recipes.html) for complete HTML examples with comments.
+Use this reference to look up the rule grammar, event options, targets, actions, effects, and runtime API. Browse the [examples catalog](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) to try each built-in feature. See the [cookbook](./recipes.md) for complete HTML examples with comments.
 
 ## HTML attributes
 

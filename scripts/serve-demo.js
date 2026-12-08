@@ -4,7 +4,7 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav' };
 const port = Number(process.env.DOM_EFFECTS_PORT || 4173);
 const allowed = ['demo', 'src', 'dist/docs'].map(folder => resolve(root, folder) + sep);
 
@@ -29,7 +29,7 @@ createServer(async (request, response) => {
             return;
         }
         const data = await readFile(file);
-        response.writeHead(200, { 'Content-Type': mime[extname(file)] + '; charset=utf-8' }).end(data);
+        response.writeHead(200, { 'Content-Type': mime[extname(file)] }).end(data);
     } catch {
         response.writeHead(404).end('Not found');
     }

@@ -2,7 +2,7 @@
 
 A dependency-free browser library for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
 
-[Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [Full reference](./docs/reference.md) · [Cookbook](./docs/recipes.md)
+[Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [Full reference](./docs/reference.md) · [Cookbook](./docs/recipes.md)
 
 ## Try it locally
 

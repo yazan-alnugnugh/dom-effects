@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "github-slugger": "^2.0.0",
+    "highlight.js": "^11.11.1",
     "jsdom": "^26.1.0",
     "marked": "^16.4.2"
   }
