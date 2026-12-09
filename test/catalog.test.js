@@ -7,9 +7,13 @@ import { effects } from '../src/effects.js';
 import { createEffects } from '../src/index.js';
 import { parseRules } from '../src/parser.js';
 
-test('every built-in action, effect and modifier has its own example', () => {
+test('every topic has an explanation and an example', () => {
     const byId = new Map(topics.map(topic => [topic.id, topic]));
     assert.equal(byId.size, topics.length);
+    for (const topic of topics) {
+        assert.ok(topic.explanation?.trim(), topic.id + ' needs an explanation');
+        assert.ok(topic.examples.length, topic.id + ' needs an example');
+    }
     const modifiers = ['once', 'self', 'outside', 'capture', 'prevent', 'stop', 'trusted',
         'key', 'button', 'ctrl', 'alt', 'shift', 'meta', 'debounce', 'throttle', 'when', 'state'];
     const categories = [['action', actions.keys()], ['effect', effects.keys()], ['modifier', modifiers]];

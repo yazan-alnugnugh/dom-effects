@@ -11,6 +11,18 @@ function binding(name, expression, summary, source, instructions, notes = []) {
     ], notes);
 }
 
+const bindingExplanations = {
+    'binding-data-fx-state': "Use `data-fx-state` to give state keys their first values. In `data-fx-state='{\"count\":2}'`, `count` is the key and `2` is its initial number. Use double quotes around keys and strings inside the JSON. The surrounding single quotes delimit the HTML attribute.\n\nThe nearest `data-fx-scope` owns the values. Outside a scope, defaults go into the shared runtime. A key that already exists keeps its current value, including `false` or `null`. Use `set-state` to change an existing value.",
+    'binding-data-fx-bind': "A binding describes what to update and where to get the value. In `text: profile.name`, `text` writes the element’s text and `profile.name` reads the nested value. In `class(selected): active`, `selected` is the CSS class and `active` supplies the value that decides whether to apply it.\n\nSeparate multiple bindings with semicolons. Use `tab(details)` when the binding should match only one value. Here the expression becomes true when `tab` equals `details`. Bindings apply immediately and update whenever the underlying key changes.",
+    'binding-text': "Use `text` to display dynamic labels, counts, or messages. `text: count` converts the current count into text and replaces the element’s contents. A missing or null value becomes empty text. Markup in a value is displayed literally.\n\nBind a child `span` when you need to preserve surrounding text, an icon, or other child elements.",
+    'binding-value': "Use `value` to fill an input, textarea, or select from state. `value: name` updates the field’s current value. A missing or null value clears a text field.\n\nPair the binding with `input: set-state(name,$value)` to keep edits in sync with state. For a select, use `change: set-state(name,$value)`. Bindings set the control value directly, so programmatic updates do not trigger `input` or `change`.",
+    'binding-checked': "Use `checked` for a checkbox or radio button. `checked: subscribed` checks the control when `subscribed` is truthy and clears it when the value is falsy. Use JSON `true` or `false` for a straightforward checkbox state.\n\nPair it with `change: set-state(subscribed,$checked)` to save a user’s checkbox changes back to state. A radio group can use an equality test such as `checked: shipping(express)` on the express option.",
+    'binding-disabled': "Use `disabled` on a form control to block interaction while a condition is true. `disabled: busy` sets the control’s native disabled property. A disabled button ignores keyboard and pointer activation. A disabled form field is omitted from a normal form submission.\n\nUse `disabled: save.status(loading)` to disable a control only during a specific request phase.",
+    'binding-visible': "Use `visible` to show an element while a condition holds. `visible: open` clears the standard `hidden` property when `open` is truthy and sets it when `open` is falsy.\n\nUse an equality test to show one panel from several, such as `visible: tab(details)`. For content that starts hidden, include the HTML `hidden` attribute so the panel remains hidden while the library loads.",
+    'binding-class': "Use `class(name)` to toggle one CSS class. In `class(selected): tab(details)`, `selected` is added when `tab` equals `details` and removed when the value changes. Your CSS defines how that class looks.\n\nA plain key works for a boolean flag, for example `class(selected): active`. Write one binding per class when the element needs several classes.",
+    'binding-attr': "Use `attr(name)` to keep an allowed attribute in sync with state. In `attr(aria-expanded): open`, `open` becomes the string `true` or `false`, so assistive technology can announce the panel state. The binding sets the attribute. Pair it with `visible: open` to control the panel itself.\n\nA missing or null value removes the attribute. For non-ARIA attributes, `true` writes an empty attribute and `false` removes it. Supported names include `aria-*`, ordinary `data-*`, `title`, and `tabindex`. See the [supported attribute rules](./reference.html#dom-and-accessibility).",
+};
+
 export const bindingPages = [
     topic('binding-data-fx-state', 'data-fx-state', 'Seed missing keys in the runtime with a JSON object.', `data-fx-state='{"count":2}'`, [
         html('Initialize a counter', state('{"count":2}', control('Add one', 'click: increment(count)') + '\n' + output('text: count')),
@@ -43,7 +55,7 @@ export const bindingPages = [
         '<button type="button" aria-controls="bound-panel" data-fx="click: toggle-state(open)" data-fx-bind="attr(aria-expanded): open">Details</button>\n'
         + '<p id="bound-panel" class="preview-result" data-fx-bind="visible: open" hidden>Panel open</p>'),
         'Open and close the panel. Inspect the button to see aria-expanded update to match.'),
-];
+].map(page => ({ ...page, explanation: bindingExplanations[page.id] }));
 
 function argument(id, title, syntax, summary, markup, instructions) {
     return topic('argument-' + id, title, summary, syntax, [html('Try it', markup, instructions)]);

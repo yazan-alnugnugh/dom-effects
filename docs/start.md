@@ -57,7 +57,7 @@ Use `data-fx` when you want to pass arguments, select another element, or combin
 <p id="welcome" role="status" hidden>Welcome to DOM Effects.</p>
 ```
 
-Start with [rule syntax](./rule-data-fx.html), then explore [events](./examples.html#events), [modifiers](./examples.html#modifiers), and [targets](./examples.html#targets).
+The [event rules guide](./events.html) shows how to choose an event, combine modifiers, and order several actions.
 
 ### Events and conditions
 
@@ -65,7 +65,7 @@ Native events use their usual browser names. Add a modifier like [once](./modifi
 
 ### Selecting other elements
 
-A target after `->` can point to an ID, a [relative element](./target-next.html), or a [named reference](./target-ref.html).
+A target after `->` identifies what an action updates. The [targeting guide](./targets.html) compares selectors, relative elements, named references, and scope boundaries.
 
 ## State and bindings
 
@@ -78,7 +78,7 @@ Seed a value with `data-fx-state`, change it with an action, and display it with
 </section>
 ```
 
-See [state and bindings](./examples.html#bindings) for forms, visibility, classes, and attributes.
+The [state and bindings guide](./state.html) explains where each value comes from, what each binding changes, and how to keep form controls in sync.
 
 ### Repeat a component with independent state
 
@@ -86,15 +86,15 @@ Add [data-fx-scope](./rule-scope.html) to each copy of a menu, dialog, or form. 
 
 ### Submit a form
 
-Use [submit-json](./action-submit-json.html) to send form values to a same-origin endpoint, disable the submit button while the request runs, and bind server errors.
+The [forms and requests guide](./forms.html) shows a complete form that can display loading, success, and validation messages from the server.
 
 ## Effects and actions
 
-Use actions to update the DOM, forms, or shared state. Use effects to animate changes. A [parallel stage](./rule-parallel.html) starts several behaviors together, while [sequential stages](./rule-sequence.html) wait for each stage to finish.
+Use actions to update the DOM, forms, or shared state. Follow the [motion guide](./motion.html) to choose effects, set timing, and handle repeated clicks.
 
 ## Extend or mount a smaller tree
 
-The [JavaScript API](./examples.html#runtime) shows how to manage a runtime, register extensions, and mount on isolated roots.
+The [integration guide](./integration.html) shows how to mount and clean up a runtime and register extensions.
 
 ## Check markup
 

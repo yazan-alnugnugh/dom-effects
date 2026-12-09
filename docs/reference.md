@@ -182,6 +182,8 @@ Preset arguments are `(duration, delay, easing, iterations)`. The default durati
 
 ## State and bindings
 
+Read the [state and bindings guide](./state.md) for explanations and examples of each destination.
+
 State lives in memory. Mark a component with `data-fx-scope` to give each instance separate state and targets. The nearest scope owns the bindings and rules inside it. Markup outside scopes uses the shared runtime state. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
 
 ```html

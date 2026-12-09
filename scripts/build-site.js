@@ -26,6 +26,18 @@ const pages = [
     { input: 'docs/tooling.md', file: 'tooling.html', label: 'Check your HTML' },
 ];
 
+const guides = [
+    { input: 'docs/events.md', file: 'events.html', label: 'Event rules guide', groups: ['rules', 'events', 'modifiers'] },
+    { input: 'docs/targets.md', file: 'targets.html', label: 'Targeting guide', groups: ['targets'] },
+    { input: 'docs/forms.md', file: 'forms.html', label: 'Forms and requests guide', groups: ['actions'] },
+    { input: 'docs/motion.md', file: 'motion.html', label: 'Motion guide', groups: ['effects'] },
+    { input: 'docs/state.md', file: 'state.html', label: 'State and bindings guide', groups: ['bindings', 'arguments'] },
+    { input: 'docs/integration.md', file: 'integration.html', label: 'Integration guide', groups: ['runtime'] },
+];
+const guidesByGroup = new Map(guides.flatMap(guide => guide.groups.map(group => [group, guide])));
+const docsAliases = new Map([...pages, ...guides].filter(page => page.input)
+    .map(page => ['./' + page.input.split('/').at(-1), './' + page.file]));
+
 function escape(value) {
     return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
@@ -56,7 +68,7 @@ function renderMarkdown(source) {
             return snippet(text, (lang || 'example').split(/\s+/)[0], 'snippet-' + ++nextSnippet);
         },
         link(token) {
-            const href = token.href === './recipes.md' ? './recipes.html' : token.href;
+            const href = docsAliases.get(token.href) ?? token.href;
             return Renderer.prototype.link.call(this, { ...token, href });
         },
         table(token) {
@@ -76,6 +88,9 @@ function renderTopic(topic, group) {
         return '<h' + depth + ' id="' + id + '">' + escape(label) + '</h' + depth + '>';
     }
 
+    const explanation = topic.explanation
+        ? section('How it works') + renderMarkdown(topic.explanation).article
+        : '';
     const syntax = section('Syntax') + snippet(topic.syntax, 'Syntax', 'syntax-code');
     const examples = section('Examples') + topic.examples.map((example, index) => {
         const preview = example.live
@@ -100,7 +115,7 @@ function renderTopic(topic, group) {
         + (item === previous ? 'Previous topic' : 'Next topic') + '</span>' + escape(item.title) + '</a>').join('');
     const heading = '<p class="doc-kicker"><a href="examples.html#' + group.id + '">' + group.label + '</a></p>'
         + '<h1>' + escape(topic.title) + '</h1><p class="doc-lead">' + escape(topic.summary) + '</p>';
-    return { article: heading + syntax + examples + notes
+    return { article: heading + explanation + syntax + examples + notes
         + '<nav class="topic-step" aria-label="Adjacent topics">' + related + '</nav>', headings };
 }
 
@@ -117,27 +132,30 @@ function renderIndex() {
     const article = '<h1>Examples</h1><p class="doc-lead">Explore a feature, try it in the browser, and copy the markup into your project.</p>'
         + spotlight
         + groups.map(group => '<section aria-labelledby="' + group.id + '"><h2 id="' + group.id + '">' + group.label + '</h2>'
+            + '<p>' + navLink(guidesByGroup.get(group.id)) + '</p>'
             + '<ul class="topic-index">' + group.pages.map(item => '<li><a href="./' + item.id + '.html"><strong>' + escape(item.title)
                 + '</strong><span>' + escape(item.summary) + '</span></a></li>').join('') + '</ul></section>').join('');
     return { article, headings: [{ id: 'featured', label: 'Start with a live example', depth: 2 },
         ...groups.map(group => ({ id: group.id, label: group.label, depth: 2 }))] };
 }
 
-function navLink(item, current) {
+function navLink(item, current = {}) {
     return '<a href="./' + item.file + '"' + (item.file === current.file ? ' aria-current="page"' : '') + '>'
         + escape(item.label) + '</a>';
 }
 
 function renderTopics(page) {
     const topicGroups = groups.map(group => {
-        const isCurrent = group.pages.some(topic => topic.id + '.html' === page.file);
+        const guide = guidesByGroup.get(group.id);
+        const guidePage = guide.groups[0] === group.id ? page : undefined;
+        const isCurrent = guide.file === guidePage?.file || group.pages.some(topic => topic.id + '.html' === page.file);
         const links = group.pages.map(item => {
             const search = [group.label, item.id, item.title, item.syntax, item.summary].join(' ').toLowerCase();
             return '<li data-topic="' + escape(search) + '">'
                 + navLink({ file: item.id + '.html', label: item.title }, page) + '</li>';
         }).join('');
         return '<details class="topic-group"' + (isCurrent ? ' open' : '') + '><summary>' + group.label + '</summary>'
-            + '<ul>' + links + '</ul></details>';
+            + '<ul><li data-topic="' + escape(guide.label.toLowerCase()) + '">' + navLink(guide, guidePage) + '</li>' + links + '</ul></details>';
     }).join('');
     return '<aside class="doc-topics"><details class="topic-menu"><summary>Documentation menu</summary>'
         + '<nav aria-label="Documentation topics"><label for="topic-search">Find a topic</label>'
@@ -203,7 +221,7 @@ for (const file of ['styles.css', 'navigation.js']) {
 }
 await cp(join(root, 'demo/example.json'), join(output, 'docs/example.json'));
 await writeFile(join(output, 'docs/sample.wav'), audioFixture());
-for (const page of pages) {
+for (const page of [...pages, ...guides]) {
     const rendered = page.input ? renderMarkdown(await readFile(join(root, page.input), 'utf8')) : renderIndex();
     await writeFile(join(output, 'docs', page.file), layout(page, rendered.article, rendered.headings));
 }

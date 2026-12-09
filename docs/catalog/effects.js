@@ -1,3 +1,4 @@
+import { motionExplanations } from './motion-explanations.js';
 import { effects } from '../../src/effects.js';
 import { control, html, topic } from './examples.js';
 
@@ -34,6 +35,18 @@ function describe(name) {
         : 'Slide the target ' + direction + ' into its resting position.';
 }
 
+function explain(name) {
+    const authored = motionExplanations[name];
+    if (authored) return authored;
+    const [, direction, phase] = name.split('-');
+    const from = { up: 'below', down: 'above', left: 'to the right of', right: 'to the left of' }[direction];
+    if (phase === 'out') {
+        return 'The target starts at rest and moves ' + direction + ' by 1.25 rem. Use this for an exit that moves in that direction. Add a later `hide` stage so the target stays out of the layout after the effect ends.';
+    }
+    return 'The target starts 1.25 rem ' + from + ' its resting position and travels ' + direction
+        + ' until it arrives. Use this for an entrance with a clear direction. Pair it with `fade-in` using a comma for movement and opacity in the same stage.';
+}
+
 export const effectPages = [...effects.keys()].map(name => {
     const reset = name === 'fade-out' ? '\n' + control('Restore opacity', 'click: fade-in(0ms) -> #motion') : '';
     const notes = name.startsWith('fade-')
@@ -41,9 +54,11 @@ export const effectPages = [...effects.keys()].map(name => {
         : ['This preset releases its temporary animation style after finishing.'];
     if (name === 'flash') notes.push('Use flashing effects sparingly and keep the normal reduced-motion behavior enabled.');
     if (/^slide-\w+$/.test(name)) notes.push('The explicit -in version uses the same entrance. Pair an -out effect with a later hide action to remove the target.');
-    return topic('effect-' + name, name, describe(name), name + '([duration, delay, easing, iterations])', [
+    const page = topic('effect-' + name, name, describe(name), name + '([duration, delay, easing, iterations])', [
         html('Play the effect', control('Play ' + name, 'click: ' + name + '(650ms) -> #motion') + reset
             + '\n<div id="motion" class="motion-tile" aria-hidden="true">FX</div>',
         'Click the button and watch the tile. This example uses a duration of 650 milliseconds.'),
     ], notes);
+    const timing = 'See [effect timing and composition](./motion.html) for duration, delay, easing, and iteration examples.';
+    return { ...page, explanation: explain(name) + '\n\n' + timing };
 });
