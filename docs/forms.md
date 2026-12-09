@@ -5,34 +5,38 @@ Use `load-json` to read data into state. Use `submit-json` to send form fields t
 ## Read data into a preview
 
 ```html
-<section data-fx-scope>
+<section fx-scope>
   <button type="button"
-    data-fx="click: load-json(./profile.json,profile) | show -> ref(profile)">
+    fx="click: load-json(./profile.json,profile) | show -> ref(profile)">
     Load profile
   </button>
-  <p data-fx-ref="profile" hidden>
-    Welcome, <strong data-fx-bind="text: profile.name"></strong>
+  <p fx-ref="profile" hidden>
+    Welcome, <strong fx-bind="text: profile.name"></strong>
   </p>
 </section>
 ```
 
 If `profile.json` contains `{"name":"Maya"}`, the GET request stores the returned object in `profile`. The binding writes `Maya` into the name field. The next stage shows the paragraph only after the request succeeds. A failed lookup reports an error through the runtime’s [onError handler](./api-on-error.html).
 
+### Track a GET request
+
+Add a third key to use the form result shape for reads. For example, `load-json(/api/items,items,request,q,$state.query)` writes the returned list to `items` and exposes `request.status`, `request.data`, `request.error`, and `request.httpStatus`. The optional query pair sets `q` from state and encodes it as a URL parameter. Use a different name for each key.
+
 ## Send a form and display its result
 
 ```html
-<form data-fx-scope action="/api/profile" method="post"
-  data-fx-state='{"save":{"status":"idle"}}'
-  data-fx="submit.prevent: submit-json(save)">
+<form fx-scope action="/api/profile" method="post"
+  fx-state='{"save":{"status":"idle"}}'
+  fx="submit.prevent: submit-json(save)">
   <label for="display-name">Display name</label>
   <input id="display-name" name="name" required
     aria-describedby="display-name-error">
-  <p id="display-name-error" data-fx-bind="text: save.data.errors.name.0"></p>
+  <p id="display-name-error" fx-bind="text: save.data.errors.name.0"></p>
 
-  <button type="submit" data-fx-bind="disabled: save.status(loading)">Save</button>
-  <p role="status" hidden data-fx-bind="visible: save.status(loading)">Saving…</p>
-  <p role="status" hidden data-fx-bind="visible: save.status(success)">Profile saved.</p>
-  <p role="alert" data-fx-bind="text: save.error"></p>
+  <button type="submit" fx-bind="disabled: save.status(loading)">Save</button>
+  <p role="status" hidden fx-bind="visible: save.status(loading)">Saving…</p>
+  <p role="status" hidden fx-bind="visible: save.status(success)">Profile saved.</p>
+  <p role="alert" fx-bind="text: save.error"></p>
 </form>
 ```
 
@@ -68,12 +72,12 @@ Here `save.data.errors.name.0` reads the first entry of the `name` error array. 
 
 | Field | What goes into it |
 | --- | --- |
-| `status` | `loading` once the request starts, then `success` or `error`. An aborted request resets its pending state to `idle`. Set the starting state with `data-fx-state`. |
+| `status` | `loading` once the request starts, then `success` or `error`. An aborted request resets its pending state to `idle`. Set the starting state with `fx-state`. |
 | `data` | The parsed response JSON, including JSON supplied with an HTTP error. It is null when no JSON payload is available. |
 | `error` | A general error message, or null when the request has no error. Use `data` for field-specific messages. |
 | `httpStatus` | The response’s numeric HTTP status, or null when no response was received. |
 
-Keep each form in its own `data-fx-scope` when several forms use the same result key. A new run of the same rule aborts the previous client-side request. The server may already have processed that request. Handle duplicate writes on the server when the operation requires it.
+Keep each form in its own `fx-scope` when several forms use the same result key. A new run of the same rule aborts the previous client-side request. The server may already have processed that request. Handle duplicate writes on the server when the operation requires it.
 
 ## Create or update a record
 

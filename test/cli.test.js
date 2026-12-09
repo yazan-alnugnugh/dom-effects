@@ -44,3 +44,17 @@ test('accepts declared extensions and existing demo markup', async t => {
     const demo = fileURLToPath(new URL('../demo/index.html', import.meta.url));
     execFileSync(process.execPath, [check, demo]);
 });
+
+test('reports the written name and location for shorthand attributes', async t => {
+    const dir = await mkdtemp(join(tmpdir(), 'dom-effects-aliases-'));
+    t.after(() => rm(dir, { recursive: true, force: true }));
+    const file = join(dir, 'short.html');
+    await writeFile(file, `<button fx="click: misspelled">Try</button>
+<template fx-each="items"><p fx-bind="text: item.name"></p></template>
+<button fx="click: ignored" data-fx="click: show">Try again</button>`);
+    const run = spawnSync(process.execPath, [check, '--format', 'json', file], { encoding: 'utf8' });
+    assert.equal(run.status, 1);
+    const issues = JSON.parse(run.stdout);
+    assert.deepEqual(issues.map(({ attribute, line, column }) => [attribute, line, column]),
+        [['fx', 1, 9], ['fx-each', 2, 11]]);
+});

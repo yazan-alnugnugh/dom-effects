@@ -6,18 +6,18 @@ State is a set of named values that DOM Effects keeps in memory. A binding reads
 
 ```html
 <!-- Initialize count to the number 0. -->
-<section data-fx-scope data-fx-state='{"count":0}'>
+<section fx-scope fx-state='{"count":0}'>
   <!-- This action adds one to count on every click. -->
-  <button type="button" data-fx="click: increment(count)">Add one</button>
+  <button type="button" fx="click: increment(count)">Add one</button>
   <!-- Both elements display the current count. -->
-  <output data-fx-bind="text: count">0</output>
-  <p>Mirror <span data-fx-bind="text: count">0</span></p>
+  <output fx-bind="text: count">0</output>
+  <p>Mirror <span fx-bind="text: count">0</span></p>
 </section>
 ```
 
-1. [`data-fx-state`](./binding-data-fx-state.html) supplies initial values. Its value is a JSON object. Each property name becomes a state key and can hold a number, string, boolean, object, array, or null.
+1. [`fx-state`](./binding-data-fx-state.html) supplies initial values. Its value is a JSON object. Each property name becomes a state key and can hold a number, string, boolean, object, array, or null.
 2. An action changes the value. [`set-state(key,value)`](./action-set-state.html) assigns a value, [`toggle-state(key)`](./action-toggle-state.html) flips a boolean, and [`increment(key,step)`](./action-increment.html) adds to a number. A missing step defaults to 1. A negative step subtracts.
-3. [`data-fx-bind`](./binding-data-fx-bind.html) updates each element when the current value changes. `text: count` writes the key `count` to that element’s text. The two outputs stay in sync.
+3. [`fx-bind`](./binding-data-fx-bind.html) updates each element when the current value changes. `text: count` writes the key `count` to that element’s text. The two outputs stay in sync.
 
 A default is applied only when the key is missing. A later initializer for an existing key keeps the current value. State resets when you create a new runtime, such as after reloading the page.
 
@@ -53,13 +53,13 @@ destination: key.property(expected)
 A binding writes state to the DOM. Add an event rule to write edits back into state. Use `input` and `$value` for text fields, or `change` and `$checked` for a checkbox.
 
 ```html
-<section data-fx-scope data-fx-state='{"name":"Maya"}'>
+<section fx-scope fx-state='{"name":"Maya"}'>
   <label>
     Display name
-    <input value="Maya" data-fx-bind="value: name"
-      data-fx="input: set-state(name,$value)">
+    <input value="Maya" fx-bind="value: name"
+      fx="input: set-state(name,$value)">
   </label>
-  <output data-fx-bind="text: name">Maya</output>
+  <output fx-bind="text: name">Maya</output>
 </section>
 ```
 
@@ -67,7 +67,7 @@ Try [the value binding](./binding-value.html) to change the same field by typing
 
 ## Keep repeated components independent
 
-State is shared across the mounted document or root by default. Add [`data-fx-scope`](./rule-scope.html) to each component that needs its own state. Its bindings use the nearest scope. Two scoped menus can both use a key named `open`, and each menu will update independently.
+State is shared across the mounted document or root by default. Add [`fx-scope`](./rule-scope.html) to each component that needs its own state. Its bindings use the nearest scope. Two scoped menus can both use a key named `open`, and each menu will update independently.
 
 ## Read state inside an action
 

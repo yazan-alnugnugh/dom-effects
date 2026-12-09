@@ -25,6 +25,8 @@ export interface ActionContext {
     element: Element;
     source: Element;
     args: string[];
+    /** The most recent result from an earlier stage of this rule execution. */
+    result?: unknown;
     event: Event | ObserverTriggerEvent | null;
     signal: AbortSignal;
     window: Window & typeof globalThis;

@@ -1,5 +1,5 @@
 import { parseTime } from './parser.js';
-import { requireName, scalar } from './actions.js';
+import { requireName, scalar } from './values.js';
 
 const flags = new Set(['self', 'outside', 'capture', 'once', 'prevent', 'stop', 'trusted', 'ctrl', 'alt', 'shift', 'meta']);
 const modifiersWithArguments = new Set(['key', 'button', 'debounce', 'throttle', 'when', 'state']);

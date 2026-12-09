@@ -1,4 +1,7 @@
+import { attributeSelector, readAttribute } from './attributes.js';
 import { parseCall } from './parser.js';
+
+const refSelector = attributeSelector('fx-ref');
 
 export function resolveTargets(root, source, event, selector) {
     const fixed = {
@@ -18,7 +21,7 @@ export function resolveTargets(root, source, event, selector) {
         if (args.length !== 1 || !args[0]) throw new SyntaxError('Expected one target selector.');
         const [query] = args;
         if (name === 'ref') {
-            return [...root.querySelectorAll('[data-fx-ref]')].filter(element => element.getAttribute('data-fx-ref') === query);
+            return [...root.querySelectorAll(refSelector)].filter(element => readAttribute(element, 'fx-ref') === query);
         }
         if (name === 'find') return [...source.querySelectorAll(query)];
         if (name === 'closest') {

@@ -1,3 +1,4 @@
+import { attributeSelector, readAttribute } from '../src/attributes.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
@@ -36,8 +37,8 @@ test('live examples load valid rules with unique IDs and known actions', async t
                 const { document } = window;
                 const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
                 assert.equal(new Set(ids).size, ids.length, 'Duplicate preview element ID');
-                for (const element of document.querySelectorAll('[data-fx]')) {
-                    const { rules, errors } = parseRules(element.dataset.fx);
+                for (const element of document.querySelectorAll(attributeSelector('fx'))) {
+                    const { rules, errors } = parseRules(readAttribute(element, 'fx'));
                     assert.deepEqual(errors, []);
                     for (const rule of rules) {
                         for (const stage of rule.stages) {

@@ -5,10 +5,10 @@ An event rule connects something that happens in the browser to something the pa
 ## Read one rule from left to right
 
 ```html
-<button type="button" data-fx="click.once: text(Saved) -> ref(status)">
+<button type="button" fx="click.once: text(Saved) -> ref(status)">
   Save
 </button>
-<output data-fx-ref="status">Waiting</output>
+<output fx-ref="status">Waiting</output>
 ```
 
 1. `click` is the trigger. A native button fires it for pointer and keyboard activation.
@@ -16,7 +16,7 @@ An event rule connects something that happens in the browser to something the pa
 3. `text(Saved)` is the action. The argument is the text to display.
 4. `-> ref(status)` selects the target. With no arrow, the button itself would receive the action.
 
-Use a [class shortcut](./rule-class.html) for a single animation on the source. Use [data-fx](./rule-data-fx.html) when you need targets, event filters, or more than one action.
+Use a [class shortcut](./rule-class.html) for a single animation on the source. Use [fx](./rule-data-fx.html) when you need targets, event filters, or more than one action.
 
 ## Choose the event
 
@@ -37,11 +37,11 @@ Use a [class shortcut](./rule-class.html) for a single animation on the source. 
 ```html
 <!-- The click starts one sequence. Escape has its own rule. -->
 <button type="button"
-  data-fx="click: show, fade-in(200ms) | wait(1s) | fade-out(200ms) | hide -> ref(notice);
+  fx="click: show, fade-in(200ms) | wait(1s) | fade-out(200ms) | hide -> ref(notice);
     keydown.key(Escape): hide -> ref(notice)">
   Show message
 </button>
-<p role="status" data-fx-ref="notice" hidden>Changes saved.</p>
+<p role="status" fx-ref="notice" hidden>Changes saved.</p>
 ```
 
 A comma starts actions in the same stage. The pipe waits for the stage to finish before moving on. The semicolon starts a new rule declaration with its own event and lifecycle.

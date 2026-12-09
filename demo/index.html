@@ -28,36 +28,43 @@
                     <a class="primary button" href="#examples">Explore the examples <span aria-hidden="true">↓</span></a>
                     <a href="../docs/">Read the docs <span aria-hidden="true">↗</span></a>
                 </div>
+                <ul class="project-badges" aria-label="DOM Effects project badges" role="list">
+                    <li><a href="https://github.com/yazan-alnugnugh/dom-effects/actions/workflows/verify.yml"><img src="https://github.com/yazan-alnugnugh/dom-effects/actions/workflows/verify.yml/badge.svg?branch=main&amp;event=push" alt="CI" height="20" decoding="async"></a></li>
+                    <li><a href="https://www.npmjs.com/package/@yazan.alnughnugh/dom-effects"><img src="https://img.shields.io/npm/v/@yazan.alnughnugh/dom-effects" alt="npm version" height="20" decoding="async"></a></li>
+                    <li><a href="https://github.com/yazan-alnugnugh/dom-effects/blob/main/src/index.d.ts"><img src="https://img.shields.io/badge/types-included-3178c6" alt="TypeScript declarations included" height="20" decoding="async"></a></li>
+                    <li><a href="https://github.com/yazan-alnugnugh/dom-effects/releases/latest"><img src="https://img.shields.io/github/v/release/yazan-alnugnugh/dom-effects?label=GitHub%20release" alt="GitHub release" height="20" decoding="async"></a></li>
+                    <li><a href="https://github.com/yazan-alnugnugh/dom-effects/blob/main/LICENSE"><img src="https://img.shields.io/github/license/yazan-alnugnugh/dom-effects" alt="MIT license" height="20" decoding="async"></a></li>
+                </ul>
             </div>
 
             <article class="signal-box" aria-labelledby="signal-title">
-                <div class="signal-console" data-example="signal" data-fx-scope data-fx-state='{"phase":"standby"}'
-                    data-fx="lab:launch: set-state(phase,transmitting), animate(scale,0.35,1.2,850ms), animate(opacity,0.96,0,850ms) | set-state(phase,received) -> ref(wave)">
+                <div class="signal-console" data-example="signal" fx-scope fx-state='{"phase":"standby"}'
+                    fx="lab:launch: set-state(phase,transmitting), animate(scale,0.35,1.2,850ms), animate(opacity,0.96,0,850ms) | set-state(phase,received) -> ref(wave)">
                     <!-- The receiver owns the sequence. Launch again to restart it. -->
                     <div class="signal-head">
                         <h2 id="signal-title">Signal console</h2>
                         <p class="signal-status" role="status">
-                            <span data-fx-bind="visible: phase(standby)">Standby</span>
-                            <span data-fx-bind="visible: phase(transmitting)" hidden>Transmitting</span>
-                            <span data-fx-bind="visible: phase(received)" hidden>Signal received</span>
+                            <span fx-bind="visible: phase(standby)">Standby</span>
+                            <span fx-bind="visible: phase(transmitting)" hidden>Transmitting</span>
+                            <span fx-bind="visible: phase(received)" hidden>Signal received</span>
                         </p>
                     </div>
                     <div class="radar" aria-hidden="true">
                         <div class="radar-core">✳</div>
                         <span class="radar-ring outer"></span><span class="radar-ring inner"></span>
-                        <span class="radar-wave" data-fx-ref="wave"></span>
-                        <span class="radar-beacon" data-fx-bind="class(connected): phase(received)"></span>
+                        <span class="radar-wave" fx-ref="wave"></span>
+                        <span class="radar-beacon" fx-bind="class(connected): phase(received)"></span>
                     </div>
                     <div class="signal-controls">
                         <!-- This click emits an event that bubbles to the console. -->
-                        <button class="signal-launch" type="button" data-fx="click: emit(lab:launch)"><span aria-hidden="true">↗</span> Launch signal</button>
+                        <button class="signal-launch" type="button" fx="click: emit(lab:launch)"><span aria-hidden="true">↗</span> Launch signal</button>
                         <span>Replay at any time</span>
                     </div>
                     <!-- The same state that powers the radar highlights the corresponding rule. -->
                     <ol class="signal-trace example-quick" aria-label="Rule preview">
-                        <li data-fx-bind="class(stage-current): phase(standby)"><span>On click</span><code>emit(lab:launch)</code></li>
-                        <li data-fx-bind="class(stage-current): phase(transmitting)"><span>In flight</span><code>animate(scale,0.35,1.2,850ms)</code></li>
-                        <li data-fx-bind="class(stage-current): phase(received)"><span>On arrival</span><code>set-state(phase,received)</code></li>
+                        <li fx-bind="class(stage-current): phase(standby)"><span>On click</span><code>emit(lab:launch)</code></li>
+                        <li fx-bind="class(stage-current): phase(transmitting)"><span>In flight</span><code>animate(scale,0.35,1.2,850ms)</code></li>
+                        <li fx-bind="class(stage-current): phase(received)"><span>On arrival</span><code>set-state(phase,received)</code></li>
                     </ol>
                 </div>
                 <div class="signal-code">
@@ -74,50 +81,50 @@
             <div class="grid">
                 <article class="card exhibit" id="state">
                     <header><h3>Sync a counter</h3><p>Press + or − to change both numbers together.</p></header>
-                    <div class="exhibit-stage meter" data-example="counter" data-fx-scope data-fx-state='{"count":3}'>
+                    <div class="exhibit-stage meter" data-example="counter" fx-scope fx-state='{"count":3}'>
                         <!-- Both readouts subscribe to the same scoped count. -->
                         <div class="meter-readouts">
-                            <div><span>Counter</span><output aria-label="Counter" data-fx-bind="text: count">3</output></div>
-                            <div><span>Mirror</span><output aria-label="Mirrored count" data-fx-bind="text: count">3</output></div>
+                            <div><span>Counter</span><output aria-label="Counter" fx-bind="text: count">3</output></div>
+                            <div><span>Mirror</span><output aria-label="Mirrored count" fx-bind="text: count">3</output></div>
                         </div>
                         <div class="stepper">
-                            <button type="button" aria-label="Decrease count" data-fx="click: increment(count,-1)">−</button>
-                            <button type="button" aria-label="Increase count" data-fx="click: increment(count)">+</button>
+                            <button type="button" aria-label="Decrease count" fx="click: increment(count,-1)">−</button>
+                            <button type="button" aria-label="Increase count" fx="click: increment(count)">+</button>
                         </div>
                     </div>
                     <pre class="example-quick" aria-label="Rule preview"><code>increment(count)
-data-fx-bind="text: count"</code></pre>
+fx-bind="text: count"</code></pre>
                     <!-- source:counter -->
                 </article>
 
                 <article class="card exhibit" id="panels">
                     <header><h3>Switch views</h3><p>Choose Stars or Spectrum to change the preview.</p></header>
-                    <div class="exhibit-stage detector" data-example="panels" data-fx-scope data-fx-state='{"mode":"stars"}'>
+                    <div class="exhibit-stage detector" data-example="panels" fx-scope fx-state='{"mode":"stars"}'>
                         <!-- A shared key controls both the pressed and visible states. -->
                         <div class="segments" role="group" aria-label="Observation mode">
-                            <button type="button" aria-pressed="true" data-fx="click: set-state(mode,stars), fade-in(300ms) -> ref(stars)" data-fx-bind="attr(aria-pressed): mode(stars)">Stars</button>
-                            <button type="button" aria-pressed="false" data-fx="click: set-state(mode,spectrum), fade-in(300ms) -> ref(spectrum)" data-fx-bind="attr(aria-pressed): mode(spectrum)">Spectrum</button>
+                            <button type="button" aria-pressed="true" fx="click: set-state(mode,stars), fade-in(300ms) -> ref(stars)" fx-bind="attr(aria-pressed): mode(stars)">Stars</button>
+                            <button type="button" aria-pressed="false" fx="click: set-state(mode,spectrum), fade-in(300ms) -> ref(spectrum)" fx-bind="attr(aria-pressed): mode(spectrum)">Spectrum</button>
                         </div>
-                        <div class="detector-view star-view" data-fx-ref="stars" data-fx-bind="visible: mode(stars)">
+                        <div class="detector-view star-view" fx-ref="stars" fx-bind="visible: mode(stars)">
                             <span class="constellation" aria-hidden="true">✷</span><span>Star field</span>
                         </div>
-                        <div class="detector-view spectrum-view" data-fx-ref="spectrum" data-fx-bind="visible: mode(spectrum)" hidden>
+                        <div class="detector-view spectrum-view" fx-ref="spectrum" fx-bind="visible: mode(spectrum)" hidden>
                             <span class="spectrum" aria-hidden="true"></span><span>Light spectrum</span>
                         </div>
                     </div>
                     <pre class="example-quick" aria-label="Rule preview"><code>set-state(mode,spectrum)
-data-fx-bind="visible: mode(spectrum)"</code></pre>
+fx-bind="visible: mode(spectrum)"</code></pre>
                     <!-- source:panels -->
                 </article>
 
                 <article class="card exhibit" id="sequence">
                     <header><h3>Show a timed notification</h3><p>The message appears and closes after two seconds.</p></header>
-                    <div class="exhibit-stage relay" data-example="notice" data-fx-scope>
+                    <div class="exhibit-stage relay" data-example="notice" fx-scope>
                         <!-- Commas run together. Pipes wait for the current stage. -->
-                        <button type="button" data-fx="click: show, fade-in(240ms), slide-up(240ms) | wait(2s) | fade-out(260ms) | hide -> ref(notice)">Show notification</button>
+                        <button type="button" fx="click: show, fade-in(240ms), slide-up(240ms) | wait(2s) | fade-out(260ms) | hide -> ref(notice)">Show notification</button>
                         <div class="result-slot">
                             <p class="result-placeholder" aria-hidden="true">The message will appear here.</p>
-                            <p class="relay-notice" role="status" data-fx-ref="notice" hidden><span aria-hidden="true">✓</span> Changes saved.</p>
+                            <p class="relay-notice" role="status" fx-ref="notice" hidden><span aria-hidden="true">✓</span> Changes saved.</p>
                         </div>
                     </div>
                     <pre class="example-quick" aria-label="Rule preview"><code>show, fade-in(240ms), slide-up(240ms)
@@ -127,47 +134,47 @@ data-fx-bind="visible: mode(spectrum)"</code></pre>
 
                 <article class="card exhibit" id="input">
                     <header><h3>Preview text as you type</h3><p>The name on the crew pass updates as you type.</p></header>
-                    <div class="exhibit-stage badge-stage" data-example="badge" data-fx-scope data-fx-state='{"callSign":"Nova"}'>
+                    <div class="exhibit-stage badge-stage" data-example="badge" fx-scope fx-state='{"callSign":"Nova"}'>
                         <label for="call-sign">Your name</label>
                         <!-- Write the input into state, then render it as plain text. -->
-                        <input id="call-sign" maxlength="24" autocomplete="off" value="Nova" data-fx="input: set-state(callSign,$value)">
-                        <div class="crew-pass"><span class="pass-mark" aria-hidden="true">✳</span><div><span>Crew pass</span><output aria-label="Crew pass name" data-fx-bind="text: callSign">Nova</output></div></div>
+                        <input id="call-sign" maxlength="24" autocomplete="off" value="Nova" fx="input: set-state(callSign,$value)">
+                        <div class="crew-pass"><span class="pass-mark" aria-hidden="true">✳</span><div><span>Crew pass</span><output aria-label="Crew pass name" fx-bind="text: callSign">Nova</output></div></div>
                     </div>
                     <pre class="example-quick" aria-label="Rule preview"><code>set-state(callSign,$value)
-data-fx-bind="text: callSign"</code></pre>
+fx-bind="text: callSign"</code></pre>
                     <!-- source:badge -->
                 </article>
 
                 <article class="card exhibit" id="json">
                     <header><h3>Load a JSON report</h3><p>Load a <a href="./field-report.json">sample file</a> and display its data.</p></header>
-                    <div class="exhibit-stage decoder" data-example="report" data-fx-scope>
+                    <div class="exhibit-stage decoder" data-example="report" fx-scope>
                         <!-- Fetch and bind the payload before revealing the report. -->
-                        <button type="button" data-fx="click: load-json(./field-report.json,report) | show, fade-in(350ms), slide-up(350ms) -> ref(report)">Load report</button>
+                        <button type="button" fx="click: load-json(./field-report.json,report) | show, fade-in(350ms), slide-up(350ms) -> ref(report)">Load report</button>
                         <div class="result-slot">
                             <p class="result-placeholder" aria-hidden="true">The report will appear here.</p>
-                            <div class="field-report" role="status" data-fx-ref="report" hidden>
-                                <small data-fx-bind="text: report.sector"></small>
-                                <strong data-fx-bind="text: report.finding"></strong>
+                            <div class="field-report" role="status" fx-ref="report" hidden>
+                                <small fx-bind="text: report.sector"></small>
+                                <strong fx-bind="text: report.finding"></strong>
                             </div>
                         </div>
                     </div>
                     <pre class="example-quick" aria-label="Rule preview"><code>load-json(./field-report.json,report)
-data-fx-bind="text: report.finding"</code></pre>
+fx-bind="text: report.finding"</code></pre>
                     <!-- source:report -->
                 </article>
 
                 <article class="card exhibit" id="modal">
                     <header><h3>Open a dialog</h3><p>Explore the station view, then press Esc to close.</p></header>
-                    <div class="exhibit-stage hatch" data-example="dialog" data-fx-scope>
+                    <div class="exhibit-stage hatch" data-example="dialog" fx-scope>
                         <div class="hatch-window" aria-hidden="true"></div>
                         <!-- Open the scoped dialog. Return focus to the opener when the dialog closes. -->
-                        <button type="button" data-fx-ref="opener" data-fx="click: show-dialog, fade-in(220ms) -> ref(hatch)">Open dialog</button>
-                        <dialog class="hatch-dialog" data-fx-ref="hatch" aria-labelledby="hatch-title" data-fx="close: focus -> ref(opener)">
+                        <button type="button" fx-ref="opener" fx="click: show-dialog, fade-in(220ms) -> ref(hatch)">Open dialog</button>
+                        <dialog class="hatch-dialog" fx-ref="hatch" aria-labelledby="hatch-title" fx="close: focus -> ref(opener)">
                             <div class="hatch-view" aria-hidden="true"><span></span></div>
                             <div class="hatch-content">
                                 <h3 id="hatch-title">View from the station</h3>
                                 <p>Use Escape or the close button to return.</p>
-                                <button type="button" autofocus data-fx="click: close-dialog -> closest(dialog)">Close dialog</button>
+                                <button type="button" autofocus fx="click: close-dialog -> closest(dialog)">Close dialog</button>
                             </div>
                         </dialog>
                     </div>
@@ -175,6 +182,58 @@ data-fx-bind="text: report.finding"</code></pre>
 -> ref(hatch)</code></pre>
                     <!-- source:dialog -->
                 </article>
+            </div>
+        </section>
+
+        <section id="inventory" class="inventory wrap" aria-labelledby="inventory-title">
+            <div class="exhibit-heading">
+                <div><h2 id="inventory-title">Search an inventory</h2><p>Filter the results, add a note, or reload the list in a different order.</p></div>
+                <a href="../docs/dynamic-state.html">Read the guide <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="inventory-card">
+                <div class="inventory-widget" data-example="inventory" fx-scope
+                    fx-state='{"items":[],"query":"","view":"comfortable","request":{"status":"idle"}}'
+                    fx-url="query: q"
+                    fx-persist="view: dom-effects-demo.inventory-view"
+                    fx-compute="results: filter($state.items,$state.query,name);
+                        count: count($state.results); total: sum($state.results,price);
+                        empty: and(eq($state.count,0),eq($state.request.status,success))"
+                    fx="init: load-json(./inventory.json,items,request)"
+                    fx-bind="class(compact): view(compact)">
+                    <!-- Search is derived from the loaded data. The query is also stored in the URL. -->
+                    <div class="inventory-controls">
+                        <label>Search items
+                            <input type="search" placeholder="Try lantern" fx-bind="value: query"
+                                fx="input.debounce(280ms): set-state(query,$value)">
+                        </label>
+                        <div class="segments" role="group" aria-label="Row density">
+                            <button type="button" fx="click: set-state(view,comfortable)" fx-bind="attr(aria-pressed): view(comfortable)">Comfortable</button>
+                            <button type="button" fx="click: set-state(view,compact)" fx-bind="attr(aria-pressed): view(compact)">Compact</button>
+                        </div>
+                    </div>
+                    <div class="inventory-summary">
+                        <div aria-live="polite">
+                            <strong fx-bind="text: count">0</strong> results
+                            <span aria-hidden="true">·</span>
+                            Total $<strong fx-bind="text: total">0</strong>
+                        </div>
+                        <button type="button" fx="click: load-json(./inventory-reordered.json,items,request)"
+                            fx-bind="disabled: request.status(loading)">Reload in a new order</button>
+                    </div>
+                    <p role="status" hidden fx-bind="visible: request.status(loading)">Loading items…</p>
+                    <p role="alert" hidden fx-bind="visible: request.status(error); text: request.error"></p>
+                    <p class="inventory-empty" role="status" hidden fx-bind="visible: empty">No items match this search.</p>
+                    <ul class="inventory-list" aria-label="Inventory results" role="list">
+                        <!-- A stable id reuses the same row, including the draft note field. -->
+                        <template fx-each="results" fx-key="id">
+                            <li class="inventory-row">
+                                <div><strong fx-bind="text: item.name"></strong><span>$<span fx-bind="text: item.price"></span></span></div>
+                                <label>Note <input type="text" placeholder="Optional"></label>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+                <!-- source:inventory -->
             </div>
         </section>
 

@@ -27,7 +27,7 @@ test('each playground card keeps its rule preview and copies the annotated HTML'
         const snippet = details.querySelector('pre code');
         assert.equal(snippet.children.length, 0);
         assert.match(snippet.textContent, /<!-- .+ -->/);
-        assert.match(snippet.textContent, /data-fx=/);
+        assert.match(snippet.textContent, /\bfx=/);
         const button = details.querySelector('.copy-html');
         button.click();
         await new Promise(resolve => setImmediate(resolve));

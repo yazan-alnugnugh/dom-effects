@@ -1,13 +1,15 @@
+import { attributeSelector } from './attributes.js';
 import { createState } from './bindings.js';
 
-export const scopeAttribute = 'data-fx-scope';
+export const scopeAttribute = 'fx-scope';
+const scopeSelector = attributeSelector(scopeAttribute);
 
 export function createScopes(root, defaults, report) {
     const shared = createState(defaults, report);
     const locals = new WeakMap();
 
     function boundaryFor(element) {
-        const scope = element?.closest('[' + scopeAttribute + ']');
+        const scope = element?.closest(scopeSelector);
         return scope && root.contains(scope) ? scope : null;
     }
 

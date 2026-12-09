@@ -1,3 +1,4 @@
+import { dynamicPages } from './dynamic.js';
 import { actionExplanations } from './action-explanations.js';
 import { apiExplanations } from './api-explanations.js';
 import { eventExplanations } from './event-explanations.js';
@@ -18,7 +19,7 @@ export const groups = [
     { id: 'targets', label: 'Targets', pages: targetPages },
     { id: 'actions', label: 'Actions', pages: actionPages },
     { id: 'effects', label: 'Effects', pages: effectPages },
-    { id: 'bindings', label: 'State and bindings', pages: bindingPages },
+    { id: 'bindings', label: 'State and bindings', pages: [...bindingPages, ...dynamicPages] },
     { id: 'arguments', label: 'Action arguments', pages: argumentPages },
     { id: 'runtime', label: 'JavaScript API', pages: apiPages },
 ].map(group => ({

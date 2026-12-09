@@ -1,0 +1,22 @@
+[
+  {
+    "id": "lantern",
+    "name": "Camp lantern",
+    "price": 24
+  },
+  {
+    "id": "notebook",
+    "name": "Field notebook",
+    "price": 12
+  },
+  {
+    "id": "mug",
+    "name": "Steel mug",
+    "price": 18
+  },
+  {
+    "id": "repair",
+    "name": "Repair kit",
+    "price": 10
+  }
+]

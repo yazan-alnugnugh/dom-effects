@@ -1,5 +1,8 @@
-import { requestJSON, sameOriginURL, submitForm } from './requests.js';
+import { requestJSON, sameOriginURL, submitForm, trackedRequest } from './requests.js';
 import { parseTime } from './parser.js';
+import { interrupted } from './effects.js';
+import { compileExpression } from './expressions.js';
+import { readValue, requireName } from './values.js';
 
 const attrPattern = /^(?:aria-[a-z][\w-]*|data-[a-z][\w-]*|role|title|tabindex|hidden|disabled|readonly|required|open|inert)$/i;
 const stylePattern = /^(?:--[\w-]+|[a-z][a-z-]*)$/;
@@ -7,39 +10,6 @@ const stylePattern = /^(?:--[\w-]+|[a-z][a-z-]*)$/;
 export function safeAttribute(name) {
     if (!attrPattern.test(name || '') || /^data-fx(?:-|$)/i.test(name)) throw new SyntaxError('Unsupported attribute: ' + name);
     return name.toLowerCase();
-}
-
-export function requireName(name) {
-    if (!/^[a-zA-Z][\w-]*$/.test(name || '')) throw new SyntaxError('Expected a state key.');
-    return name;
-}
-
-export function scalar(value) {
-    if (value === 'true') return true;
-    if (value === 'false') return false;
-    if (value === 'null') return null;
-    if (typeof value === 'string' && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
-    return value;
-}
-
-export function ownPath(value, path) {
-    for (const key of path) {
-        if (value == null || typeof value !== 'object' || !Object.hasOwn(value, key)) return undefined;
-        value = value[key];
-    }
-    return value;
-}
-
-export function readValue(expression, { event, source, getState }) {
-    if (expression === '$value') return event?.target?.value ?? source?.value ?? '';
-    if (expression === '$checked') return event?.target?.checked ?? source?.checked ?? false;
-    if (expression === '$key') return event?.key ?? '';
-    if (expression.startsWith('$state.')) {
-        const [key, ...path] = expression.slice(7).split('.');
-        return ownPath(getState(requireName(key)), path);
-    }
-    if (expression.startsWith('$detail.')) return ownPath(event?.detail, expression.slice(8).split('.'));
-    return scalar(expression);
 }
 
 export function writeAttribute(element, key, value) {
@@ -58,6 +28,10 @@ function valueAt(context, index) {
     const argument = context.args[index];
     if (argument === undefined) throw new SyntaxError('Missing action argument at position ' + (index + 1));
     return readValue(argument, context);
+}
+
+function evaluateArgument(context, index) {
+    return compileExpression(context.rawArgs?.[index] ?? context.args[index])(context);
 }
 
 function delay(milliseconds, signal) {
@@ -116,6 +90,14 @@ export const actions = new Map([
         context.emit(context.element, name, payload);
     }],
     ['set-state', context => context.setState(requireName(context.args[0]), valueAt(context, 1))],
+    ['evaluate', context => evaluateArgument(context, 0) ?? null],
+    ['assign', context => {
+        const key = requireName(context.args[0]);
+        const value = evaluateArgument(context, 1) ?? null;
+        context.setState(key, value);
+        return value;
+    }],
+    ['when', context => evaluateArgument(context, 0) ? undefined : interrupted],
     ['toggle-state', ({ args, getState, setState }) => {
         const name = requireName(args[0]);
         setState(name, !getState(name));
@@ -140,10 +122,27 @@ export const actions = new Map([
     ['load-json', async context => {
         const url = sameOriginURL(context.window, valueAt(context, 0), 'load-json');
         const key = requireName(context.args[1]);
-        const response = await requestJSON(context.window, url, context.signal);
+        const query = context.args.slice(3);
+        if (query.length % 2 !== 0) throw new SyntaxError('Request query parameters require name/value pairs.');
+        for (let index = 0; index < query.length; index += 2) {
+            const name = query[index];
+            if (!name) throw new SyntaxError('Expected a query parameter name.');
+            const value = valueAt(context, index + 4);
+            if (value == null) url.searchParams.delete(name);
+            else url.searchParams.set(name, String(value));
+        }
+        const request = () => requestJSON(context.window, url, context.signal);
+        if (context.args[2] !== undefined) {
+            const statusKey = requireName(context.args[2]);
+            if (key === statusKey) throw new SyntaxError('Use separate data and status keys for load-json.');
+            return trackedRequest(context, statusKey, request, data => context.setState(key, data));
+        }
+        const response = await request();
         if (!response.ok) throw new Error('JSON request failed with status ' + response.status);
         const data = await response.json();
-        if (!context.signal.aborted) context.setState(key, data);
+        if (context.signal.aborted) return interrupted;
+        context.setState(key, data);
+        return data;
     }],
     ['submit-json', context => submitForm(context, requireName(context.args[0]), context.args[1])],
     ['copy-text', async context => {
@@ -153,4 +152,6 @@ export const actions = new Map([
     }],
 ]);
 
-export const stateActions = new Set(['set-state', 'toggle-state', 'increment', 'wait', 'load-json', 'submit-json']);
+export const stateActions = new Set([
+    'set-state', 'evaluate', 'assign', 'when', 'toggle-state', 'increment', 'wait', 'load-json', 'submit-json',
+]);

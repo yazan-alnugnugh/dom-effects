@@ -25,15 +25,28 @@ Copy the library’s `src` folder into your project and serve the page over HTTP
 
 The module mounts the runtime on the document. The example snippets on this site assume you already loaded it. When an app manages its own mount lifecycle, see [createEffects()](./api-create-effects.html).
 
-For a bundled app, install a versioned release and import the automatic entry point. The same version is also available in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.2.0).
+For a bundled app, install a versioned release and import the automatic entry point. The same version is also available in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.3.0).
 
 ```sh
-npm install @yazan.alnughnugh/dom-effects@0.2.0
+npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
 ```js
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
+
+## Write short attributes
+
+The examples here use `fx` for event rules and `fx-` names for related attributes, such as `fx-bind`, `fx-state`, and `fx-each`.
+
+```html
+<section fx-state='{"count":0}'>
+  <button type="button" fx="click: increment(count)">Add one</button>
+  <output fx-bind="text: count">0</output>
+</section>
+```
+
+The original, standards-compatible `data-fx` and `data-fx-*` names continue to work. You can mix the two forms on a page. For the same attribute on the same element, the `data-` spelling takes precedence. The npm release above supports both spellings.
 
 ## Class shortcuts
 
@@ -47,11 +60,11 @@ The class names the event, effect, and duration. See [class shortcuts](./rule-cl
 
 ## Event rules
 
-Use `data-fx` when you want to pass arguments, select another element, or combine actions.
+Use `fx` when you want to pass arguments, select another element, or combine actions.
 
 ```html
 <!-- Show the message before starting its fade animation. -->
-<button type="button" data-fx="click: show, fade-in(280ms) -> #welcome">
+<button type="button" fx="click: show, fade-in(280ms) -> #welcome">
   Show message
 </button>
 <p id="welcome" role="status" hidden>Welcome to DOM Effects.</p>
@@ -69,12 +82,12 @@ A target after `->` identifies what an action updates. The [targeting guide](./t
 
 ## State and bindings
 
-Seed a value with `data-fx-state`, change it with an action, and display it with `data-fx-bind`.
+Seed a value with `fx-state`, change it with an action, and display it with `fx-bind`.
 
 ```html
-<section data-fx-state='{"count":0}'>
-  <button type="button" data-fx="click: increment(count)">Add one</button>
-  <output data-fx-bind="text: count">0</output>
+<section fx-state='{"count":0}'>
+  <button type="button" fx="click: increment(count)">Add one</button>
+  <output fx-bind="text: count">0</output>
 </section>
 ```
 
@@ -82,7 +95,11 @@ The [state and bindings guide](./state.html) explains where each value comes fro
 
 ### Repeat a component with independent state
 
-Add [data-fx-scope](./rule-scope.html) to each copy of a menu, dialog, or form. Each instance can reuse names like `open` and `ref(panel)` independently.
+Add [fx-scope](./rule-scope.html) to each copy of a menu, dialog, or form. Each instance can reuse names like `open` and `ref(panel)` independently.
+
+### Render a list from data
+
+The [dynamic lists guide](./dynamic-state.html) shows how to repeat a template, calculate and filter values, and store a filter in the URL or a preference on the device. Follow the [inventory tutorial](./inventory-tutorial.html) to build a complete example from an empty page.
 
 ### Submit a form
 
@@ -98,7 +115,7 @@ The [integration guide](./integration.html) shows how to mount and clean up a ru
 
 ## Check markup
 
-Use the [HTML checker](./tooling.html) for diagnostics you can use in your editor terminal or CI.
+Use the [HTML checker](./tooling.html) for diagnostics you can use in your editor terminal or CI. If the page behaves differently than expected, follow the [troubleshooting guide](./troubleshooting.html).
 
 ## Scope
 

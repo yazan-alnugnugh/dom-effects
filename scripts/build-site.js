@@ -24,6 +24,10 @@ const pages = [
     { input: 'docs/reference.md', file: 'reference.html', label: 'Reference' },
     { input: 'docs/recipes.md', file: 'recipes.html', label: 'Cookbook' },
     { input: 'docs/tooling.md', file: 'tooling.html', label: 'Check your HTML' },
+    { input: 'docs/dynamic-state.md', file: 'dynamic-state.html', label: 'Dynamic lists' },
+    { input: 'docs/composition.md', file: 'composition.html', label: 'Compose behavior' },
+    { input: 'docs/inventory-tutorial.md', file: 'inventory-tutorial.html', label: 'Inventory tutorial' },
+    { input: 'docs/troubleshooting.md', file: 'troubleshooting.html', label: 'Troubleshooting' },
 ];
 
 const guides = [

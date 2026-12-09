@@ -52,12 +52,14 @@ function argument(value) {
     return value;
 }
 
-export function parseCall(source) {
+export function parseCall(source, { raw = false, retainRaw = false } = {}) {
     const match = /^([a-zA-Z][\w:-]*)(?:\(([\s\S]*)\))?$/.exec(source.trim());
     if (!match) throw syntax('Invalid call: ' + source);
+    const inputs = match[2]?.trim() ? splitTopLevel(match[2], ',') : [];
     return {
         name: match[1],
-        args: match[2]?.trim() ? splitTopLevel(match[2], ',').map(argument) : [],
+        args: raw ? inputs : inputs.map(argument),
+        ...(retainRaw && { rawArgs: inputs }),
     };
 }
 
@@ -89,7 +91,8 @@ function parseRule(input) {
     return {
         ...parseTrigger(trigger),
         target,
-        stages: splitTopLevel(actions, '|').map(stage => splitTopLevel(stage, ',').map(parseCall)),
+        stages: splitTopLevel(actions, '|').map(stage =>
+            splitTopLevel(stage, ',').map(call => parseCall(call, { retainRaw: true }))),
         input,
     };
 }

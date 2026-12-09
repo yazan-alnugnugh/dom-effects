@@ -5,11 +5,11 @@ export const rulePages = [
     scopePage,
     topic('rule-class', 'Class shortcuts', 'Apply an effect directly to an element with a class token.', 'event.effect.duration', [
         html('Animate a button on click', '<!-- Use dots or hyphens within the effect name. -->\n<button type="button" class="click.slide.up.300ms">Slide up</button>', 'Click the button to animate it.'),
-        html('Fade in on hover', '<!-- Keep the trigger visible and animate a separate target with data-fx. -->\n'
+        html('Fade in on hover', '<!-- Keep the trigger visible and animate a separate target with fx. -->\n'
             + control('Preview badge', 'hover: show, fade-in(3s) -> next; hover-out: fade-out(180ms) | hide -> next')
             + '\n<span class="preview-token" hidden>New</span>', 'Hover or focus the button and keep it active for three seconds.'),
     ], ['A shorthand such as hover.fade.in.3 fades the element itself over three seconds. The hover fade-in shorthand primes opacity on hover-capable devices when motion is enabled.']),
-    topic('rule-data-fx', 'data-fx', 'Attach an event rule to an HTML element.', 'event: action(args) -> target', [
+    topic('rule-data-fx', 'fx', 'Attach an event rule to an HTML element.', 'event: action(args) -> target', [
         demo('Show message', 'click: text(Ready) -> #result', status(), 'Click the source button. The text action writes to the selected output.'),
     ], ['Omit the target to act on the source. Use quotes around an argument that includes a comma or semicolon.']),
     topic('rule-parallel', 'Parallel actions', 'Start multiple actions in the same stage using commas.', 'click: show, fade-in(400ms), slide-up(400ms) -> #notice', [
@@ -45,25 +45,25 @@ export const targetPages = [
     target('previous', 'previous', 'Select the previous element sibling.', 'previous',
         '<p class="preview-result" hidden>Previous sibling</p>\n' + control('Toggle previous sibling', 'click: toggle -> previous')),
     target('event', 'event', 'Select the native event’s target element, which can differ from the declaring element.', 'event',
-        '<div data-fx="click: toggle-class(selected) -> event">\n  <button type="button">First button</button>\n'
+        '<div fx="click: toggle-class(selected) -> event">\n  <button type="button">First button</button>\n'
         + '  <button type="button">Second button</button>\n</div>', 'Click either button. Only the event target changes.'),
     target('selector', 'CSS selector', 'Select matching elements within the mounted root using CSS.', '#panel',
         control('Toggle details', 'click: toggle -> #result') + '\n' + result('Matched by ID.', 'hidden')),
     target('all', 'all()', 'Select every match in the mounted root. Quote a selector list that contains commas.', 'all(".first, .second")',
-        '<button type="button" data-fx=\'click: toggle-class(selected) -> all(".first, .second")\'>Highlight two groups</button>\n'
+        '<button type="button" fx=\'click: toggle-class(selected) -> all(".first, .second")\'>Highlight two groups</button>\n'
         + '<p class="preview-result first">First match</p>\n<p class="preview-result second">Second match</p>'),
     target('find', 'find()', 'Select matching descendants of the declaring element.', 'find(.item)',
-        '<div data-fx="click: toggle-class(selected) -> find(.item)">\n  <button type="button">Highlight items inside</button>\n'
+        '<div fx="click: toggle-class(selected) -> find(.item)">\n  <button type="button">Highlight items inside</button>\n'
         + '  <p class="preview-result item">Inside</p>\n</div>\n<p class="preview-result item">Outside</p>'),
     target('closest', 'closest()', 'Select the source itself or its nearest matching ancestor within the root.', 'closest(.preview-pad)',
         '<section class="preview-pad">\n  <div>\n    ' + control('Highlight section', 'click: toggle-class(selected) -> closest(.preview-pad)')
         + '\n  </div>\n</section>'),
-    target('ref', 'ref()', 'Select every element in the root with a matching data-fx-ref value.', 'ref(summary)',
+    target('ref', 'ref()', 'Select every element in the root with a matching fx-ref value.', 'ref(summary)',
         control('Toggle all summaries', 'click: toggle -> ref(summary)') + '\n'
-        + '<p class="preview-result" data-fx-ref="summary" hidden>First summary</p>\n'
-        + '<p class="preview-result" data-fx-ref="summary" hidden>Second summary</p>'),
-    topic('target-data-fx-ref', 'data-fx-ref', 'Give one or more elements a name for ref() targeting.', 'data-fx-ref="summary"', [
+        + '<p class="preview-result" fx-ref="summary" hidden>First summary</p>\n'
+        + '<p class="preview-result" fx-ref="summary" hidden>Second summary</p>'),
+    topic('target-data-fx-ref', 'fx-ref', 'Give one or more elements a name for ref() targeting.', 'fx-ref="summary"', [
         demo('Update named output', 'click: text(Updated by name) -> ref(summary)',
-            result('Waiting', 'data-fx-ref="summary"'), 'The button finds the output by reference name.'),
+            result('Waiting', 'fx-ref="summary"'), 'The button finds the output by reference name.'),
     ]),
 ];

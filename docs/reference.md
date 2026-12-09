@@ -4,14 +4,19 @@ Use this reference to look up the rule grammar, event options, targets, actions,
 
 ## HTML attributes
 
+Every short name below also accepts its original `data-` spelling, for example `data-fx-each`. When both spellings are present on one element, the runtime uses the `data-` spelling.
+
 | Attribute | Applied to | Purpose |
 | --- | --- | --- |
 | `class` | The event source and animated element | Recognized shortcuts have the form `event.effect.duration`. Ordinary classes are left to CSS and your application. |
-| `data-fx` | The event source | Defines one or more rules with actions, stages, and a target. |
-| `data-fx-ref` | A target | Gives the element a name that can be matched by `ref(name)`. Several elements can share a name. |
-| `data-fx-scope` | A component root | Gives the nearest component its own state and limits its target lookup. |
-| `data-fx-state` | Any element in the mounted root | Seeds missing state keys from a JSON object. Values live in the runtime. |
-| `data-fx-bind` | Any element in the mounted root | Keeps text, form properties, classes, and attributes synchronized with state. |
+| `fx` | The event source | Defines one or more rules with actions, stages, and a target. |
+| `fx-ref` | A target | Gives the element a name that can be matched by `ref(name)`. Several elements can share a name. |
+| `fx-scope` | A component root | Gives the nearest component its own state and limits its target lookup. |
+| `fx-state` | Any element in the mounted root | Seeds missing state keys from a JSON object. Values live in the runtime. |
+| `fx-each`, `fx-key` | A template | Repeats a row per item, keeping DOM identity by a stable key. |
+| `fx-compute` | An element in a scope | Calculates named values from state. |
+| `fx-url`, `fx-persist` | An element in a scope | Syncs named values with URL parameters or local storage. |
+| `fx-bind` | Any element in the mounted root | Keeps text, form properties, classes, and attributes synchronized with state. |
 
 ## Rule grammar
 
@@ -28,7 +33,7 @@ Use this reference to look up the rule grammar, event options, targets, actions,
 
 ```html
 <button type="button"
-  data-fx="click.prevent: show, fade-in(240ms)
+  fx="click.prevent: show, fade-in(240ms)
     | wait(1s) | fade-out(180ms)
     | hide -> #notice">
   Show notice
@@ -43,7 +48,7 @@ event.effect.duration
 scope.event.effect.duration
 ```
 
-Use any registered effect. Dots can stand in for hyphens inside effect names. For example, `click.slide.up.300ms` uses `slide-up`. For arguments beyond duration, modifiers, other targets, or a sequence, use `data-fx`. The hover fade-in shorthand primes opacity on hover-capable devices while motion is enabled.
+Use any registered effect. Dots can stand in for hyphens inside effect names. For example, `click.slide.up.300ms` uses `slide-up`. For arguments beyond duration, modifiers, other targets, or a sequence, use `fx`. The hover fade-in shorthand primes opacity on hover-capable devices while motion is enabled.
 
 ## Events
 
@@ -101,7 +106,7 @@ Filters are evaluated when the event is received, before a debounced action star
 | `all(".content, .actions")` | An explicit selector across the mounted root. Quote a selector that contains a comma. |
 | `find(.item)` | Matching descendants of the declaring element. |
 | `closest(.dialog)` | The nearest matching ancestor or the source itself when it matches. |
-| `ref(menu)` | Elements in the mounted root whose `data-fx-ref` equals the name. |
+| `ref(menu)` | Elements in the mounted root whose `fx-ref` equals the name. |
 
 Relative and selector targets stay inside the active scope. Without a scope, they select elements outside scoped components within the mounted root. If no element matches, element actions do nothing. Shared state and loading actions run once rather than once per match.
 
@@ -112,7 +117,8 @@ Relative and selector targets stay inside the active scope. Without a scope, the
 | `$value` | The event target's current value or the source's value. |
 | `$checked` | The event target's current checked state or the source's checked state. |
 | `$key` | The key value on the triggering event. |
-| `$detail.name` | An own field in the event's detail. Nested paths work. |
+| `$detail`, `$detail.name` | The event payload or one of its own fields. Nested paths work. |
+| `$result`, `$result.data.name` | The latest result from an earlier stage in the same rule. Nested paths work. |
 | `$state.profile.name` | Reads the named state value and any nested own fields. |
 | `true`, `false`, `null`, `12` | Parsed as scalar values by actions that accept values. |
 
@@ -133,7 +139,7 @@ Use these references with value-taking actions such as `text($value)`, `set-stat
 | `scroll-to([block])` | Scrolls the target into view. Common positions are `start`, `center`, and `nearest`. |
 | `copy-text([value])` | Copies the supplied value or the target's text. Clipboard permission and a secure context are browser requirements. |
 
-Supported attributes include `aria-*`, ordinary `data-*`, `role`, `title`, `tabindex`, `hidden`, `disabled`, `readonly`, `required`, `open`, and `inert`. Configuration attributes under `data-fx` and scripting attributes are outside the attribute action allowlist. For `text()`, the target's previous child nodes are replaced with text.
+Supported attributes include `aria-*`, ordinary `data-*`, `role`, `title`, `tabindex`, `hidden`, `disabled`, `readonly`, `required`, `open`, and `inert`. Configuration attributes under `fx` and scripting attributes are outside the attribute action allowlist. For `text()`, the target's previous child nodes are replaced with text.
 
 ### Forms and dialogs
 
@@ -151,14 +157,19 @@ Changing a value or checked property does not synthesize a native `input` or `ch
 | Signature | What it does |
 | --- | --- |
 | `set-state(key,value)` | Writes a shared value. |
+| `evaluate(expression)` | Returns a value for the next stage. |
+| `assign(key,expression)` | Saves the value in the current scope and returns it. |
+| `when(expression)` | Continues the rule if the condition is truthy. |
 | `toggle-state(key)` | Flips a shared value to a boolean. |
 | `increment(key,[step])` | Adds a finite number. The default starting value is zero and the default step is one. Use a negative step to subtract. |
 | `submit-json(key,[method])` | Submit a form as same-origin multipart data and store its JSON result, loading status, or error. |
-| `load-json(url,key)` | Performs a same-origin HTTP GET and stores the JSON result under the key. Redirects and unsuccessful responses are treated as errors. |
+| `load-json(url,key,[statusKey])` | Performs a same-origin HTTP GET, stores the JSON result, and optionally tracks request status. Redirects and unsuccessful responses are treated as errors. |
 | `emit(eventName,[detail])` | Dispatches a bubbling custom event on the target. Detail can be a scalar, an argument reference, or a JSON object. |
 | `wait(duration)` | Waits before the next stage. In a comma group it runs alongside the other actions. |
 | `cancel` | Cancels active library animations on the target. |
 | `animate(property,from,to[,duration,delay,easing,iterations])` | Runs a custom two-keyframe effect on a CSS property, such as `animate(background-color,#fff,#c6f2d5,450ms)`. |
+
+See [Compose behavior in HTML](./composition.html) for short expressions with `@key`, boolean operators, and how request results reach the next stage.
 
 Same-origin loads can be canceled by restarting the rule or destroying its runtime. Treat content displayed from a JSON response as data and bind it through `text`, `value`, or a supported attribute.
 
@@ -184,16 +195,16 @@ Preset arguments are `(duration, delay, easing, iterations)`. The default durati
 
 Read the [state and bindings guide](./state.md) for explanations and examples of each destination.
 
-State lives in memory. Mark a component with `data-fx-scope` to give each instance separate state and targets. The nearest scope owns the bindings and rules inside it. Markup outside scopes uses the shared runtime state. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
+State lives in memory. Mark a component with `fx-scope` to give each instance separate state and targets. The nearest scope owns the bindings and rules inside it. Markup outside scopes uses the shared runtime state. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
 
 ```html
-<section data-fx-state='{"open":false,"tab":"overview"}'>
-  <button type="button" data-fx="click: toggle-state(open)"
-    aria-controls="settings" data-fx-bind="attr(aria-expanded): open">
+<section fx-state='{"open":false,"tab":"overview"}'>
+  <button type="button" fx="click: toggle-state(open)"
+    aria-controls="settings" fx-bind="attr(aria-expanded): open">
     Settings
   </button>
-  <div id="settings" hidden data-fx-bind="visible: open">
-    <p data-fx-bind="visible: tab(overview)">Overview settings</p>
+  <div id="settings" hidden fx-bind="visible: open">
+    <p fx-bind="visible: tab(overview)">Overview settings</p>
   </div>
 </section>
 ```
@@ -268,6 +279,8 @@ Action names are lowercase, may include hyphens, and must be unique. A callback 
 An effect factory receives `{ element, computed, prime }` and returns `{ channel, keyframes }` with optional `duration`, `easing`, `additive`, and `persist`. Use a JavaScript CSS property name for the animation channel. Register effects before scanning when possible so class shortcuts are recognized immediately.
 
 ## Troubleshooting
+
+For step-by-step checks and fixes, open the [troubleshooting guide](./troubleshooting.md).
 
 | Symptom | Check |
 | --- | --- |

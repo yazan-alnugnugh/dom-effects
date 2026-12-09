@@ -34,11 +34,11 @@ Write `300ms`, `0.3s`, or bare `0.3` for the same duration. Keep the arguments i
 
 ```html
 <button type="button"
-  data-fx="click: show, fade-in(250ms), slide-up(250ms)
+  fx="click: show, fade-in(250ms), slide-up(250ms)
     | wait(1s) | fade-out(200ms) | hide -> ref(message)">
   Show message
 </button>
-<p role="status" data-fx-ref="message" hidden>Changes saved.</p>
+<p role="status" fx-ref="message" hidden>Changes saved.</p>
 ```
 
 `show` clears the HTML hidden state. Fade and slide start together because they animate different properties. A pipe waits for completion. After the pause and exit fade, `hide` removes the message from the layout.

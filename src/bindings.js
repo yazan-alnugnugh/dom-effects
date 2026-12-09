@@ -1,5 +1,6 @@
 import { parseCall, splitTopLevel } from './parser.js';
-import { ownPath, requireName, safeAttribute, scalar, writeAttribute } from './actions.js';
+import { safeAttribute, writeAttribute } from './actions.js';
+import { ownPath, requireName, scalar } from './values.js';
 
 const text = value => value == null ? '' : String(value);
 const requirePathPart = value => /^[\w-]+$/.test(value);
@@ -65,6 +66,16 @@ export function createState(defaults, report) {
         for (const apply of subscriptions.get(key) || []) apply(value);
     }
 
+    function subscribe(key, apply) {
+        const listeners = subscriptions.get(key) || new Set();
+        listeners.add(apply);
+        subscriptions.set(key, listeners);
+        return () => {
+            listeners.delete(apply);
+            if (!listeners.size) subscriptions.delete(key);
+        };
+    }
+
     function seed(element, json) {
         if (!json) return;
         try {
@@ -83,11 +94,8 @@ export function createState(defaults, report) {
                 try {
                     const { key, apply: write } = parseBinding(expression);
                     const apply = value => write(element, value);
-                    const listeners = subscriptions.get(key) || new Set();
                     apply(values.get(key));
-                    listeners.add(apply);
-                    subscriptions.set(key, listeners);
-                    registered.push({ key, apply });
+                    registered.push(subscribe(key, apply));
                 } catch (error) {
                     report(error, element, expression);
                 }
@@ -96,14 +104,8 @@ export function createState(defaults, report) {
             report(error, element, expressions);
         }
 
-        return () => {
-            for (const { key, apply } of registered) {
-                const listeners = subscriptions.get(key);
-                listeners.delete(apply);
-                if (!listeners.size) subscriptions.delete(key);
-            }
-        };
+        return () => registered.forEach(unsubscribe => unsubscribe());
     }
 
-    return { getState: key => values.get(key), setState, seed, bind };
+    return { getState: key => values.get(key), setState, seed, bind, subscribe };
 }

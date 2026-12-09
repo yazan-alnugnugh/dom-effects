@@ -1,5 +1,11 @@
 # DOM Effects
 
+[![CI](https://github.com/yazan-alnugnugh/dom-effects/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/yazan-alnugnugh/dom-effects/actions/workflows/verify.yml)
+[![npm version](https://img.shields.io/npm/v/@yazan.alnughnugh/dom-effects)](https://www.npmjs.com/package/@yazan.alnughnugh/dom-effects)
+[![TypeScript declarations included](https://img.shields.io/badge/types-included-3178c6)](./src/index.d.ts)
+[![GitHub release](https://img.shields.io/github/v/release/yazan-alnugnugh/dom-effects?label=GitHub%20release)](https://github.com/yazan-alnugnugh/dom-effects/releases/latest)
+[![MIT license](https://img.shields.io/github/license/yazan-alnugnugh/dom-effects)](./LICENSE)
+
 A dependency-free browser library for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
 
 [Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [npm](https://www.npmjs.com/package/@yazan.alnughnugh/dom-effects) · [Full reference](https://yazan-alnugnugh.github.io/dom-effects/docs/reference.html) · [Cookbook](https://yazan-alnugnugh.github.io/dom-effects/docs/recipes.html)
@@ -19,16 +25,20 @@ Click the button to play the effect, or try more interactions in the [online pla
 ## Install in a bundled app
 
 ```sh
-npm install @yazan.alnughnugh/dom-effects@0.2.0
+npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
 ```js
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
-The same version is available as an installable tarball in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.2.0).
+The same version is available as an installable tarball in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.3.0).
 
 The package includes TypeScript declarations and an [HTML checker](https://yazan-alnugnugh.github.io/dom-effects/docs/tooling.html). See the [changelog](./CHANGELOG.md) for release and upgrade details.
+
+## Short HTML attributes
+
+Version 0.3.0 accepts `fx`, `fx-bind`, and the other `fx-` attributes. For example, `<template fx-each="items" fx-key="id">` repeats one row per item. Existing `data-fx` attributes continue to work. See the [upgrade notes](./CHANGELOG.md#030) for details.
 
 ## Class shortcuts
 
@@ -141,6 +151,10 @@ Action arguments can read `$value`, `$checked`, `$key`, `$detail.path`, and `$st
 `load-json` performs a same-origin GET, parses the JSON body, and stores it in state. A newer run of the same rule aborts an in-flight request. Use the error callback when extending the runtime to surface network failures.
 
 Use [submit-json](https://yazan-alnugnugh.github.io/dom-effects/docs/action-submit-json.html) to send a same-origin form and bind loading, success, and validation errors.
+
+## Compose behavior in HTML
+
+Use `evaluate` to calculate a result, `assign` to update state, and `when` to conditionally run the rest of a rule. List expressions such as `map` and `where` can update data rendered by your own keyed HTML templates. See the [composition guide](./docs/composition.md) for examples.
 
 ## Effects and actions
 

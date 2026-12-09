@@ -1,11 +1,19 @@
+import { attributeNames, attributeSelector, readAttribute } from './attributes.js';
 import { actions as builtInActions, stateActions } from './actions.js';
+import { createComputations } from './computations.js';
+import { bindRepeat, eachAttribute, keyAttribute } from './repeat.js';
+import { createStateLinks, persistAttribute, urlAttribute } from './state-links.js';
 import { createScopes, scopeAttribute } from './scopes.js';
 import { createAnimations, effects as builtInEffects, interrupted } from './effects.js';
 import { parseClassRule, parseRules } from './parser.js';
 import { resolveTargets } from './targets.js';
 import { compileTrigger, listen, matchesEvent } from './triggers.js';
 
-const selectors = '[data-fx], [data-fx-bind], [data-fx-state], [class*="."]';
+const computeAttribute = 'fx-compute';
+const stateDeclarations = [computeAttribute, urlAttribute, persistAttribute, eachAttribute];
+const ruleAttributes = ['fx', 'fx-bind', 'fx-state', ...stateDeclarations];
+const scopeAttributes = attributeNames(scopeAttribute);
+const selectors = '[class*="."], ' + attributeSelector(...ruleAttributes);
 
 export function createEffects(root = document, options = {}) {
     const doc = root.nodeType === 9 ? root : root.ownerDocument;
@@ -27,6 +35,22 @@ export function createEffects(root = document, options = {}) {
 
     const { shared, boundaryFor, stateFor } = createScopes(root, options.state, report);
     const animations = createAnimations(window, options.respectReducedMotion !== false);
+    const bindComputations = createComputations();
+    const { bindURL, bindStorage } = createStateLinks(window);
+
+    function removeRow(row) {
+        for (const element of row.querySelectorAll(selectors)) removeRecord(element);
+        removeRecord(row);
+        row.remove();
+    }
+
+    const declarationBinders = new Map([
+        [computeAttribute, (element, value, state, onError) => bindComputations(state, value, onError)],
+        [urlAttribute, (element, value, state, onError) => bindURL(state, value, onError)],
+        [persistAttribute, (element, value, state, onError) => bindStorage(state, value, onError)],
+        [eachAttribute, (element, value, state, onError) =>
+            bindRepeat(element, value, readAttribute(element, keyAttribute), state, stateFor, scan, removeRow, onError)],
+    ]);
 
     function stateForElement(element) {
         if (element === undefined) return shared;
@@ -44,11 +68,12 @@ export function createEffects(root = document, options = {}) {
 
     async function run(source, rule, event, signal, chain, boundary, state) {
         const { getState, setState } = state;
+        let result;
         for (const stage of rule.stages) {
             if (signal.aborted || !root.contains(source) || boundaryFor(source) !== boundary) return;
             const targets = resolveTargets(boundary || root, source, event, rule.target)
                 .filter(element => boundaryFor(element) === boundary);
-            const results = await Promise.all(stage.map(async ({ name, args }) => {
+            const results = await Promise.all(stage.map(async ({ name, args, rawArgs }) => {
                 if (signal.aborted) return;
                 const action = actions.get(name);
                 const effect = effects.get(name);
@@ -58,14 +83,16 @@ export function createEffects(root = document, options = {}) {
                 return Promise.all(elements.map(element => {
                     if (effect) return animations.play(element, effect, args, signal);
                     return action({
-                        element, source, args, event, signal, window, getState, setState,
+                        element, source, args, rawArgs, result, event, signal, window, getState, setState,
                         emit: (target, type, detail) => emit(target, type, detail, chain),
                         cancel: animations.cancel, reduced: animations.reduced,
                         play: (target, definition, timing) => animations.play(target, definition, timing, signal),
                     });
                 }));
             }));
-            if (results.some(result => result?.includes(interrupted))) return;
+            const values = results.flat().filter(value => value !== undefined);
+            if (signal.aborted || values.includes(interrupted)) return;
+            if (values.length) result = values.length === 1 ? values[0] : values;
         }
     }
 
@@ -207,13 +234,14 @@ export function createEffects(root = document, options = {}) {
         records.delete(element);
         record.cleanRules.forEach(cleanup => cleanup());
         record.cleanBindings();
+        for (const entry of record.declarations.values()) entry.cleanup?.();
         animations.releasePrime(element);
     }
 
     function sync(element) {
-        const attribute = element.getAttribute('data-fx') || '';
-        const bindings = element.getAttribute('data-fx-bind') || '';
-        const defaults = element.getAttribute('data-fx-state') || '';
+        const attribute = readAttribute(element, 'fx') || '';
+        const bindings = readAttribute(element, 'fx-bind') || '';
+        const defaults = readAttribute(element, 'fx-state') || '';
         const classRules = [...element.classList]
             .map(token => parseClassRule(token, effects))
             .filter(Boolean);
@@ -221,17 +249,38 @@ export function createEffects(root = document, options = {}) {
         const existing = records.get(element);
         const boundary = boundaryFor(element);
         const state = stateFor(boundary);
-        if (!attribute && !bindings && !defaults && !classRules.length) {
+        const hasDeclarations = stateDeclarations.some(name => readAttribute(element, name) !== null);
+        if (!attribute && !bindings && !defaults && !classRules.length && !hasDeclarations) {
             removeRecord(element);
             return;
         }
 
         const changedScope = existing?.boundary !== boundary;
         if (changedScope || existing?.defaults !== defaults) state.seed(element, defaults);
-        const record = existing || { cleanRules: [], cleanBindings: () => {} };
+        const record = existing || { cleanRules: [], cleanBindings: () => {}, declarations: new Map() };
         records.set(element, record);
         record.defaults = defaults;
         record.boundary = boundary;
+
+        for (const [name, bind] of declarationBinders) {
+            const value = readAttribute(element, name);
+            const extra = name === eachAttribute ? readAttribute(element, keyAttribute) : null;
+            const parent = name === eachAttribute ? element.parentNode : null;
+            const previous = record.declarations.get(name);
+            if (!previous && value === null) continue;
+            if (!changedScope && previous?.value === value && previous.extra === extra && previous.parent === parent) continue;
+
+            previous?.cleanup?.();
+            record.declarations.delete(name);
+            if (value === null) continue;
+
+            const onError = error => report(error, element, name + '=' + value);
+            try {
+                record.declarations.set(name, { value, extra, parent, cleanup: bind(element, value, state, onError) });
+            } catch (error) {
+                onError(error);
+            }
+        }
 
         if (changedScope || record.bindings !== bindings) {
             record.cleanBindings();
@@ -260,7 +309,9 @@ export function createEffects(root = document, options = {}) {
 
     function scan(branch) {
         if (branch.nodeType === 1 && (records.has(branch) || branch.matches(selectors))) sync(branch);
-        for (const element of branch.querySelectorAll(selectors)) sync(element);
+        for (const element of branch.querySelectorAll(selectors)) {
+            if (root.contains(element)) sync(element);
+        }
     }
 
     function refresh() {
@@ -277,7 +328,7 @@ export function createEffects(root = document, options = {}) {
         const branches = new Set();
         let removed = false;
         for (const change of changes) {
-            if (change.type === 'attributes' && change.attributeName === scopeAttribute) {
+            if (change.type === 'attributes' && scopeAttributes.includes(change.attributeName)) {
                 branches.add(change.target);
             } else if (change.type === 'attributes') touched.add(change.target);
             else {
@@ -315,7 +366,7 @@ export function createEffects(root = document, options = {}) {
     if (options.observe !== false) {
         mutations.observe(root, {
             subtree: true, childList: true, attributes: true,
-            attributeFilter: ['class', 'data-fx', 'data-fx-bind', 'data-fx-state', scopeAttribute],
+            attributeFilter: ['class', ...scopeAttributes, ...[...ruleAttributes, keyAttribute].flatMap(attributeNames)],
         });
     }
 

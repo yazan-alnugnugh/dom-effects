@@ -19,7 +19,7 @@ test('launches the signal and shows the exact scoped rule in the source panel', 
     const source = page.locator('.signal-box .example-source');
     await source.locator('summary').click();
     await expect(source.locator('code')).toContainText('The receiver owns the sequence.');
-    await expect(source.locator('code')).toContainText('data-fx="click: emit(lab:launch)"');
+    await expect(source.locator('code')).toContainText('fx="click: emit(lab:launch)"');
 });
 
 test('all six examples respond on a narrow viewport with reduced motion', async ({ page }) => {

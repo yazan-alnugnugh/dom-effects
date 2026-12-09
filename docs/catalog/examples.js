@@ -11,7 +11,7 @@ export function javascript(title, source, instructions = '') {
 }
 
 export function control(label, rule) {
-    return '<button type="button" data-fx="' + rule + '">' + label + '</button>';
+    return '<button type="button" fx="' + rule + '">' + label + '</button>';
 }
 
 export function result(text, extra = '') {

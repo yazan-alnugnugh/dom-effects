@@ -10,7 +10,7 @@ Choose a mount that matches the lifecycle of your page. DOM Effects works from H
 | A widget managed by an application | `createEffects(widget)` | Mount after the widget’s DOM exists and destroy during teardown. |
 | A web component with a shadow root | `createEffects(shadowRoot)` | Mount directly on the shadow root. |
 
-Use one runtime for each element tree you manage. Within a runtime, [`data-fx-scope`](./rule-scope.html) gives repeated components their own state without creating more runtimes.
+Use one runtime for each element tree you manage. Within a runtime, [`fx-scope`](./rule-scope.html) gives repeated components their own state without creating more runtimes.
 
 ## Follow the host application’s lifecycle
 
