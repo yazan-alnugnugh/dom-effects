@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('inventory combines keyed rows, computed results, URL history, and saved view settings', async ({ page }) => {
+test('inventory combines keyed rows, computed results, and URL history', async ({ page }) => {
     await page.goto('/demo/#inventory');
     const widget = page.locator('#inventory');
     const rows = widget.locator('.inventory-row');
@@ -32,9 +32,20 @@ test('inventory combines keyed rows, computed results, URL history, and saved vi
     await expect(widget.getByText('No items match this search.', { exact: true })).toBeVisible();
     await page.goForward();
     await expect(search).toHaveValue('mug');
+    await expect(rows).toHaveCount(1);
+});
+
+test('inventory restores the saved layout and the URL filter after a reload', async ({ page }) => {
+    await page.goto('/demo/?q=mug#inventory');
+    const widget = page.locator('#inventory');
+    const search = widget.getByRole('searchbox', { name: 'Search items' });
+    const rows = widget.locator('.inventory-row');
+    await expect(search).toHaveValue('mug');
+    await expect(rows).toHaveCount(1);
 
     const compact = widget.getByRole('button', { name: 'Compact' });
     await compact.click();
+    await expect(compact).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(compact).toHaveAttribute('aria-pressed', 'true');
     await expect(search).toHaveValue('mug');
