@@ -182,34 +182,51 @@
 .exhibit {
     grid-template-rows: none;
     padding: .85rem;
-    border-radius: .95rem;
-    box-shadow: 0 .22rem .65rem #2345340a;
+    border-radius: .85rem;
 }
-.exhibit > header { padding: .05rem .2rem; }
-.exhibit h3 { margin: .28rem 0 .35rem; font-size: clamp(1.18rem, 2vw, 1.45rem); }
+.exhibit > header { padding: .15rem .15rem 0; }
+.exhibit h3 { margin: 0 0 .35rem; font-size: clamp(1.15rem, 2vw, 1.4rem); }
 .exhibit p { margin: 0; font-size: .88rem; }
-.category { font: 750 .67rem/1.6 ui-monospace, Consolas, monospace; color: #195b42; text-transform: uppercase; letter-spacing: .06em; }
-.exhibit-stage { min-width: 0; min-height: 10rem; align-self: stretch; padding: .85rem; border-radius: .65rem; overflow: hidden; }
-.exhibit .example-quick { color: #e0efe6; min-height: 3.65rem; }
-.exhibit .example-source { padding-top: .14rem; border: 0; }
-.meter {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: .65rem;
-    align-items: end;
-    background: radial-gradient(ellipse at 15% 10%, #377054, #17392b 70%);
-    border: 1px solid #2e5d4a;
-    color: #eff8ef;
-    font-variant-numeric: tabular-nums;
+.exhibit-stage {
+    min-width: 0;
+    min-height: 10rem;
+    align-self: stretch;
+    padding: .75rem;
+    border: 1px solid #dce7dc;
+    border-radius: .65rem;
+    background: #eef4ed;
+    overflow: hidden;
 }
-.meter-main { display: grid; gap: .2rem; min-width: 0; }
-.meter-main span, .meter-side > span { color: #d8e6d8; font-size: .74rem; font-weight: 700; }
-.meter-main output { color: var(--signal); font: 800 clamp(1.85rem, 4vw, 3.65rem)/1.1 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
-.meter-side { display: grid; justify-items: end; gap: .55rem; }
-.stepper { display: flex; gap: .3rem; }
-.stepper button { width: 2.3rem; min-height: 2.3rem; padding: 0; font-size: 1rem; }
-.detector { display: grid; gap: .65rem; align-items: start; background: #e5eee4; }
-.detector .segments button { min-height: 2rem; padding: .2rem .6rem; font-size: .8rem; }
+.exhibit .example-quick {
+    min-height: 3.55rem;
+    color: #244839;
+    background: #f6f8f4;
+    border: 1px solid #dfe9df;
+}
+.exhibit .example-source { padding-top: 0; border: 0; }
+.exhibit .example-source summary {
+    min-height: 2.45rem;
+    padding: .3rem .55rem;
+    border: 1px solid #dce7dc;
+}
+.exhibit .example-source[open] summary { background: var(--tint); }
+.exhibit .example-source pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.meter { display: grid; align-content: start; gap: .65rem; }
+.meter-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; font-variant-numeric: tabular-nums; }
+.meter-readouts > div {
+    display: grid;
+    gap: .15rem;
+    padding: .45rem .6rem;
+    border: 1px solid #d0e1d5;
+    border-radius: .45rem;
+    background: var(--paper);
+}
+.meter-readouts span { color: var(--muted); font-size: .75rem; }
+.meter-readouts output { color: var(--accent); font: 750 1.45rem/1.15 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.stepper { display: flex; gap: .4rem; }
+.stepper button { min-width: 2.55rem; min-height: 2.5rem; padding: 0; font-size: 1.05rem; }
+.detector { display: grid; align-content: start; gap: .55rem; }
+.detector .segments button { min-height: 2.3rem; padding: .25rem .65rem; font-size: .84rem; }
 .detector .segments button[aria-pressed="true"] { background: #185f47; color: white; }
 .detector-view {
     display: grid;
@@ -227,31 +244,34 @@
 .spectrum { width: 100%; height: .7rem; border-radius: 1rem; background: linear-gradient(90deg, #7db4f7, #8ffde4, #e3f37e, #ffc081); }
 .spectrum-view { padding-inline: .65rem; }
 
-.relay {
+.relay, .decoder { display: grid; align-content: start; justify-items: start; gap: .65rem; }
+.relay > button, .decoder > button, .hatch > button { min-height: 2.5rem; }
+.result-slot {
     display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: .55rem;
-    background: repeating-linear-gradient(135deg, #eff3dc 0 8px, #edf0d7 9px 10px);
-    border: 1px solid #dbe2b7;
+    width: 100%;
+    min-height: 4.1rem;
+    border: 1px dashed #b7cebf;
+    border-radius: .5rem;
 }
-.relay button, .decoder button, .hatch button { gap: .4rem; }
-.relay-slot, .decoder-slot { width: 100%; min-height: 3.35rem; }
+.result-slot > * { grid-area: 1 / 1; align-self: center; }
+.result-slot:has([role="status"]:not([hidden])) { border-color: transparent; }
+.result-slot:has([role="status"]:not([hidden])) .result-placeholder { visibility: hidden; }
+.result-slot .result-placeholder { padding: .4rem .6rem; color: var(--muted); font-size: .81rem; }
 .relay .relay-notice {
     display: flex;
     align-items: center;
     gap: .45rem;
     margin: 0;
-    padding: .5rem .65rem;
-    border-radius: .48rem;
+    padding: .55rem .65rem;
+    border-radius: .45rem;
     color: #f6ffe8;
-    background: #374225;
+    background: #23503d;
     font-weight: 650;
 }
-.relay-notice span { color: #def58c; }
-.badge-stage { display: grid; gap: .36rem; align-content: center; background: #f4ede0; }
+.relay-notice span { color: #daedb6; }
+.badge-stage { display: grid; gap: .36rem; align-content: start; }
 .badge-stage label { font-size: .76rem; font-weight: 750; }
-.badge-stage input { width: 100%; min-width: 0; border: 1px solid #c9baa5; border-radius: .4rem; background: #fffaf0; color: #263a2e; padding: .35rem .47rem; }
+.badge-stage input { width: 100%; min-width: 0; border: 1px solid #b7cebf; border-radius: .4rem; background: var(--paper); color: #263a2e; padding: .35rem .47rem; }
 .crew-pass {
     display: flex;
     align-items: center;
@@ -266,13 +286,6 @@
 .crew-pass > div { min-width: 0; overflow-wrap: anywhere; }
 .crew-pass div span { display: block; color: #ebf5ea; font-size: .66rem; }
 .crew-pass output { display: block; font-weight: 750; line-height: 1.35; }
-.decoder {
-    display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: .5rem;
-    background: radial-gradient(ellipse at 95% 0, #d9e6db, #edf2eb 73%);
-}
 .field-report { display: grid; gap: .08rem; padding: .42rem .56rem; border-radius: .45rem; border: 1px solid #b8cfbe; background: #f9fcf7; }
 .field-report small { color: #215a42; font: .66rem ui-monospace, Consolas, monospace; }
 .field-report strong { line-height: 1.3; font-size: .84rem; }

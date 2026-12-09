@@ -33,26 +33,26 @@ test('all six examples respond on a narrow viewport with reduced motion', async 
     await page.goto('/demo/#examples');
 
     await page.getByRole('button', { name: 'Increase count' }).click();
-    await expect(page.locator('.meter-main output')).toHaveText('4');
-    await expect(page.locator('.meter-side b')).toHaveText('4');
+    await expect(page.locator('output[aria-label="Counter"]')).toHaveText('4');
+    await expect(page.locator('output[aria-label="Mirrored count"]')).toHaveText('4');
 
     await page.getByRole('button', { name: 'Spectrum' }).click();
     await expect(page.getByRole('button', { name: 'Spectrum' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Light spectrum', { exact: true })).toBeVisible();
     await expect(page.getByText('Star field', { exact: true })).toBeHidden();
 
-    await page.getByRole('button', { name: 'Send transmission' }).click();
+    await page.getByRole('button', { name: 'Show notification' }).click();
     const notice = page.locator('#sequence').getByRole('status');
     await expect(notice).toBeVisible();
     await expect(notice).toBeHidden();
 
-    await page.getByRole('textbox', { name: 'Call sign' }).fill('Aurora Station');
+    await page.getByRole('textbox', { name: 'Your name' }).fill('Aurora Station');
     await expect(page.locator('.crew-pass output')).toHaveText('Aurora Station');
 
-    await page.getByRole('button', { name: 'Decode report' }).click();
+    await page.getByRole('button', { name: 'Load report' }).click();
     await expect(page.getByText('An aurora lights up the outer rim.', { exact: true })).toBeVisible();
 
-    const hatch = page.getByRole('button', { name: 'Open hatch' });
+    const hatch = page.getByRole('button', { name: 'Open dialog' });
     await hatch.click();
     await expect(page.getByRole('dialog', { name: 'View from the station' })).toBeVisible();
     await page.keyboard.press('Escape');
