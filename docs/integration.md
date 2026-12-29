@@ -2,6 +2,8 @@
 
 Choose a mount that matches the lifecycle of your page. DOM Effects works from HTML rules, and the runtime API is available when the application owns mounting or provides custom behavior.
 
+For a server-rendered Laravel application, see the [Blade + Vite integration guide](./laravel.md).
+
 ## Choose a mount style
 
 | Situation | Entry point | Lifecycle |
