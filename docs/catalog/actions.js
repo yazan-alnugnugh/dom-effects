@@ -17,6 +17,7 @@ const state = (operation, label, value, instructions) => html('Try it',
 const collectionEditor = `<section fx-scope fx-state='{"tags":["Design","CSS"],"draft":""}'
   fx="tag:remove: assign(tags, remove(@tags, $detail))"
   fx-compute="duplicate: includes(@tags, @draft); size: count(@tags)">
+  <!-- Only nonempty, nonduplicate labels pass the guard. -->
   <form fx="submit.prevent: when(@draft && !@duplicate)
     | assign(tags, append(@tags, @draft)) | assign(draft, '')">
     <label>New label
@@ -24,8 +25,10 @@ const collectionEditor = `<section fx-scope fx-state='{"tags":["Design","CSS"],"
     </label>
     <button type="submit" fx-bind="disabled: duplicate">Add label</button>
   </form>
+  <!-- Computed state drives feedback and the disabled button above. -->
   <p role="status" hidden fx-bind="visible: duplicate">This label already exists.</p>
   <ul aria-label="Labels">
+    <!-- Each unique tag value is the stable row key. -->
     <template fx-each="tags" fx-key="$item">
       <li>
         <span fx-bind="text: item"></span>
@@ -127,6 +130,7 @@ export const actionPages = [
         html('Use a condition and a result', `<section fx-scope fx-state='{"quantity":0}'>
   <button type="button" fx="click: increment(quantity)">Add one</button>
   <output aria-label="Quantity" fx-bind="text: quantity"></output>
+  <!-- Stop at the guard if the calculated total is zero. -->
   <button type="button" fx="click: evaluate(multiply(@quantity, 12))
     | when(gt($result, 0)) | text($result) -> #result">Show total</button>
   <output id="result" aria-label="Total"></output>
@@ -146,7 +150,9 @@ export const actionPages = [
         html('Save a profile', `<form fx-scope action="/api/profile" method="post"
   fx="submit.prevent: submit-json(save)" fx-state='{"save":{"status":"idle"}}'>
   <label>Display name <input name="name" required></label>
+  <!-- Bind the disabled property to prevent repeated clicks during loading. -->
   <button type="submit" fx-bind="disabled: save.status(loading)">Save profile</button>
+  <!-- Read request status and validation data from the save key. -->
   <p role="status" hidden fx-bind="visible: save.status(loading)">Saving…</p>
   <p role="status" hidden fx-bind="visible: save.status(success)">Profile saved.</p>
   <p role="alert" fx-bind="text: save.error"></p>

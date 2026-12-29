@@ -32,6 +32,7 @@ export const dynamicPages = [
         'Put the destination key before the colon. The expression can combine state references, literals, and the [supported operations](./dynamic-state.html#calculate-search-results-and-totals). An expression updates when a state key it reads changes. Use separate keys for source and derived values.',
         `<section fx-scope fx-state='{"count":0}'
   fx-compute="hasItems: gt($state.count,0); empty: not($state.hasItems)">
+  <!-- Changing count also recomputes hasItems and empty. -->
   <button type="button" fx="click: increment(count)">Add one</button>
   <button type="button" fx="click: set-state(count,0)">Clear</button>
   <output fx-bind="text: count">0</output>
@@ -41,6 +42,7 @@ export const dynamicPages = [
         'fx-url="query: q"',
         'The left side is the state key. The right side is the URL parameter. The runtime reads it on mount and on Back or Forward. Changes add history entries by default. Use `q(replace)` to update the active history entry. Use string values; an empty string removes the parameter.',
         `<section fx-scope fx-state='{"query":""}' fx-url="query: q">
+  <!-- State changes update q in the URL; Back restores the earlier value. -->
   <button type="button" fx="click: set-state(query,lantern)">Search lantern</button>
   <button type="button" fx="click: set-state(query,mug)">Search mug</button>
   <output fx-bind="text: query"></output>
@@ -50,6 +52,7 @@ export const dynamicPages = [
         'The left side identifies the state key. The right side specifies the local storage key. After a user changes the state, the runtime stores the new JSON value. It restores the saved value on a later mount and uses the HTML default if nothing is stored.',
         `<section fx-scope fx-state='{"mode":"comfortable"}'
   fx-persist="mode: dom-effects-docs.density">
+  <!-- Both controls write the same preference to local storage. -->
   <button type="button" fx="click: set-state(mode,compact)">Compact</button>
   <button type="button" fx="click: set-state(mode,comfortable)">Comfortable</button>
   <output fx-bind="text: mode"></output>
