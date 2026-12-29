@@ -2,19 +2,12 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import GithubSlugger from 'github-slugger';
-import highlight from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
-import css from 'highlight.js/lib/languages/css';
-import javascript from 'highlight.js/lib/languages/javascript';
-import xml from 'highlight.js/lib/languages/xml';
 import { Marked, Renderer } from 'marked';
 import { groups, topics } from '../docs/catalog/index.js';
 import { previewStyles } from '../docs/catalog/preview-styles.js';
 import { renderPlayground } from './render-playground.js';
 
-for (const [name, grammar] of Object.entries({ bash, css, javascript, xml })) {
-    highlight.registerLanguage(name, grammar);
-}
+import { renderCode } from './docs-highlight.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = join(root, 'dist');
@@ -48,12 +41,11 @@ function escape(value) {
 }
 
 function snippet(text, label, id) {
-    const language = label.toLowerCase();
-    const code = highlight.getLanguage(language) ? highlight.highlight(text, { language }).value : escape(text);
+    const code = renderCode(text, label);
     return '<div class="doc-snippet" data-fx="doc:copied: text(Copied) | wait(1.2s) | text(Copy code) -> find(.copy-code)">'
-        + '<div class="snippet-toolbar"><span>' + escape(label) + '</span>'
+        + '<div class="snippet-toolbar"><span>' + escape(code.label) + '</span>'
         + '<button type="button" class="copy-code" aria-live="polite" data-fx="click: copy-text | emit(doc:copied) -> #' + id + '">Copy code</button></div>'
-        + '<pre tabindex="0" aria-label="' + escape(label) + ' code example"><code id="' + id + '">' + code + '</code></pre></div>\n';
+        + '<pre tabindex="0" aria-label="' + escape(code.label) + ' code example"><code class="language-' + escape(code.language) + '" id="' + id + '">' + code.html + '</code></pre></div>\n';
 }
 
 function renderMarkdown(source) {
@@ -96,7 +88,7 @@ function renderTopic(topic, group) {
     const explanation = topic.explanation
         ? section('How it works') + renderMarkdown(topic.explanation).article
         : '';
-    const syntax = section('Syntax') + snippet(topic.syntax, 'Syntax', 'syntax-code');
+    const syntax = section('Syntax') + snippet(topic.syntax, group.id === 'runtime' ? 'js' : 'fx', 'syntax-code');
     const examples = section('Examples') + topic.examples.map((example, index) => {
         const preview = example.live
             ? '<div class="live-example"><div class="live-label">Live preview</div><div class="preview-stage">' + example.source + '</div></div>'
