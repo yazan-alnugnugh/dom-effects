@@ -3,6 +3,7 @@
 Each example assumes the auto module is loaded once in the page. The examples use normal HTML controls, so you can style them with your application's CSS.
 
 ```html
+<!-- Mount the runtime automatically for these standalone HTML recipes. -->
 <script type="module" src="/dom-effects/src/auto.js"></script>
 ```
 
@@ -46,10 +47,12 @@ Use different animation properties in the same stage. Here the two effects use o
 State controls both the menu and the button's accessible status. The outside rule is placed on the wrapper so that a click on the toggle button counts as inside.
 
 ```html
+<!-- Close on outside click or Escape only while the menu is open. -->
 <div fx-state='{"menuOpen":false}'
   fx="click.outside.state(menuOpen,true): set-state(menuOpen,false);
            keydown.key(Escape).state(menuOpen,true):
              set-state(menuOpen,false), focus -> find(button)">
+  <!-- Keep the expanded ARIA state in sync with the open flag. -->
   <button type="button" aria-controls="settings-menu"
     fx="click: toggle-state(menuOpen)"
     fx-bind="attr(aria-expanded): menuOpen">
@@ -69,6 +72,7 @@ For a modal instead of a disclosure, use a native dialog with the next recipe. T
 ## Open and close a native dialog
 
 ```html
+<!-- Open the native modal and animate its entrance. -->
 <button type="button" fx="click: show-dialog, fade-in(160ms) -> #preferences">
   Edit preferences
 </button>
@@ -110,7 +114,9 @@ When another rule updates the same state, both the preview and field update. To 
 This control uses two buttons with a pressed state. Each panel shows only for its matching value.
 
 ```html
+<!-- Keep a single state value for the mutually exclusive panels. -->
 <section fx-state='{"plan":"summary"}'>
+  <!-- Each pressed binding compares the same state key. -->
   <div role="group" aria-label="Plan details">
     <button type="button"
       fx="click: set-state(plan,summary)"
@@ -124,6 +130,7 @@ This control uses two buttons with a pressed state. Each panel shows only for it
     </button>
   </div>
 
+  <!-- Only the panel matching the selected value is visible. -->
   <p fx-bind="visible: plan(summary)">Summary of the plan.</p>
   <p hidden fx-bind="visible: plan(details)">More details about the plan.</p>
 </section>
@@ -134,6 +141,7 @@ This control uses two buttons with a pressed state. Each panel shows only for it
 The comma group starts both animations. The pipes let the message stay visible and then finish fading before it is hidden again.
 
 ```html
+<!-- Show and animate together, then wait before the fade and final hide. -->
 <button type="button"
   fx="click: show, fade-in(180ms), slide-up(180ms)
     | wait(1.5s)
@@ -178,11 +186,13 @@ Then use a rule and two bindings to display it.
 The source emits a custom event on the cart. The cart listens for that event and reads the detail payload.
 
 ```html
+<!-- Send a named event with a JSON quantity payload. -->
 <button type="button"
   fx='click: emit(cart:added, {"quantity":2}) -> ref(cart)'>
   Add two items
 </button>
 
+<!-- The receiver reads the payload and updates its own display. -->
 <aside fx-ref="cart"
   fx="cart:added: set-state(lastAdded,$detail.quantity), pulse">
   Items added <output fx-bind="text: lastAdded">0</output>
@@ -212,7 +222,9 @@ Most interactions can stay in HTML. Use an extension when a rule needs to call a
 ```js
 import { createEffects } from './src/index.js';
 
+// Register a named callback when mounting this checkout component.
 createEffects(document.querySelector('#checkout'), {
+  // requestSubmit preserves native validation and the submit event.
   actions: {
     'request-form-submit': ({ element }) => element.requestSubmit(),
   },
@@ -221,11 +233,13 @@ createEffects(document.querySelector('#checkout'), {
 ```
 
 ```html
+<!-- Mount the custom-action example on this checkout root. -->
 <section id="checkout">
   <form id="details" action="/checkout" method="post">
     <label for="contact">Contact email</label>
     <input id="contact" name="email" type="email" required>
   </form>
+  <!-- Target the form from a separate control to run requestSubmit. -->
   <button type="button" fx="click: request-form-submit -> #details">
     Continue
   </button>

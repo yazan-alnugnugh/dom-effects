@@ -52,3 +52,38 @@ test('quoted strings, entities, and arbitrary markup stay inert and copy unchang
     const html = renderCode(source, 'html').html;
     assert.equal(parseFragment(html).childNodes.some(node => node.tagName === 'script' || node.tagName === 'button'), false);
 });
+
+test('copyable guide examples use native comments, leaving JSON and raw attribute syntax valid', async () => {
+    const markdown = new Marked();
+    const commentPatterns = {
+        html: /<!--[^]*?-->/,
+        blade: /\{\{--[^]*?--\}\}/,
+        js: /^\s*\/\//m,
+        php: /^\s*\/\//m,
+        sh: /^\s*# /m,
+        bash: /^\s*# /m,
+        css: /\/\*[^]*?\*\//,
+    };
+    const files = (await readdir(new URL('../docs/', import.meta.url))).filter(file => file.endsWith('.md'));
+    let count = 0;
+    for (const file of [...files.map(file => 'docs/' + file), 'README.md']) {
+        const source = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+        markdown.walkTokens(markdown.lexer(source), token => {
+            if (token.type !== 'code') return;
+            if (token.lang === 'json') assert.doesNotThrow(() => JSON.parse(token.text), file);
+            // This is an attribute-list fragment, intended to be pasted into an open tag.
+            if (token.lang === 'html' && token.text.startsWith('fx-persist=')) return;
+            if (!commentPatterns[token.lang]) return;
+            assert.match(token.text, commentPatterns[token.lang], file);
+            const rendered = renderCode(token.text, token.lang).html;
+            assert.match(rendered, /hljs-comment/, file);
+            count++;
+        });
+    }
+    assert.ok(count > 50);
+    for (const topic of topics) {
+        for (const example of topic.examples.filter(example => example.language === 'js')) {
+            assert.match(example.source, /^\s*\/\//m, topic.id);
+        }
+    }
+});

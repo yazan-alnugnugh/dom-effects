@@ -9,6 +9,8 @@ const blade = guide.match(/<!-- laravel-profile-view -->\s*```blade\n([\s\S]*?)\
 
 // Model the Blade-rendered HTML in a browser fixture; PHP/Laravel itself is not run.
 const rendered = blade
+    // Blade removes its comments before the HTML reaches the browser.
+    .replace(/\{\{--[\s\S]*?--\}\}/g, '')
     .replace("@vite('resources/js/app.js')", '')
     .replace(/@if \(session\('status'\)\)[\s\S]*?@endif/, '')
     .replace("{{ route('dom-effects.profile.update') }}", '/dom-effects-profile')

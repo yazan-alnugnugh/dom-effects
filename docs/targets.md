@@ -3,6 +3,7 @@
 The source is the element that declares the rule. The target is the element that an action updates. The optional arrow connects the two.
 
 ```html
+<!-- The arrow routes the click action to the named panel, not the button. -->
 <button type="button" fx="click: toggle -> ref(panel)">Details</button>
 <p fx-ref="panel" hidden>More information</p>
 ```
@@ -27,12 +28,14 @@ Choose `find()` when the source wraps the destination, `closest()` when the dest
 ## Reuse a component safely
 
 ```html
+<!-- Each scope owns its own named details target. -->
 <section fx-scope>
   <button type="button" fx="click: toggle -> ref(details)">Order details</button>
   <p hidden fx-ref="details">Order information</p>
 </section>
 
 <section fx-scope>
+  <!-- This button resolves the same ref name inside the second scope only. -->
   <button type="button" fx="click: toggle -> ref(details)">Delivery details</button>
   <p hidden fx-ref="details">Delivery information</p>
 </section>

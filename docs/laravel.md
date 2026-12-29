@@ -9,6 +9,7 @@ DOM Effects is a JavaScript package, not a Laravel/Composer package. Use this in
 In your Laravel project:
 
 ```bash
+# Install the same version used by this guide.
 npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
@@ -16,6 +17,7 @@ Add the import to your existing entry file; keep its other imports.
 
 ```js
 // resources/js/app.js
+// The automatic entry point mounts DOM Effects when the page is ready.
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
@@ -29,24 +31,30 @@ Append these routes to `routes/web.php` in the example application (reuse existi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Keep both routes behind Laravel authentication.
 Route::middleware('auth')->group(function () {
+    // Render the profile using the signed-in user.
     Route::get('/dom-effects-profile', function (Request $request) {
         return view('dom-effects-profile', ['user' => $request->user()]);
     })->name('dom-effects.profile');
 
     Route::post('/dom-effects-profile', function (Request $request) {
+        // Validate on the server before changing the model.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
         ]);
 
+        // Only update the authenticated account using validated data.
         $user = $request->user();
         $user->name = $validated['name'];
         $user->save();
 
+        // DOM Effects requests JSON; return a response it can bind to save.data.
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Profile saved.']);
         }
 
+        // Without JavaScript, preserve normal form navigation and flash feedback.
         return redirect()->route('dom-effects.profile')
             ->with('status', 'Profile saved.');
     })->name('dom-effects.profile.update');
@@ -67,31 +75,40 @@ Save as `resources/views/dom-effects-profile.blade.php`. If integrating into an 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit profile</title>
+    {{-- Load the Vite entry that automatically initializes DOM Effects. --}}
     @vite('resources/js/app.js')
 </head>
 <body>
 <main>
     <h1>Edit profile</h1>
 
+    {{-- Show the flash message after a traditional form submission. --}}
     @if (session('status'))
         <p role="status">{{ session('status') }}</p>
     @endif
 
+    {{-- Scope request state to this form. The submit rule prevents navigation only when FX is active. --}}
     <form action="{{ route('dom-effects.profile.update') }}" method="post"
           fx-scope fx-state='{"save":{"status":"idle"}}'
           fx="submit.prevent: submit-json(save)">
+        {{-- Laravel generates a CSRF field; submit-json includes it in the form body. --}}
         @csrf
 
+        {{-- old() keeps the submitted value after a normal validation redirect. --}}
         <label for="name">Display name</label>
         <input id="name" name="name" required maxlength="80"
                value="{{ old('name', $user->name) }}"
                aria-describedby="server-name-error name-error">
+        {{-- Display the server-rendered validation error only before an AJAX request. --}}
         <p id="server-name-error" role="alert"
            fx-bind="visible: save.status(idle)">{{ $errors->first('name') }}</p>
+        {{-- Read the first field validation error from the JSON response. --}}
         <p id="name-error" role="alert"
            fx-bind="text: save.data.errors.name.0"></p>
 
+        {{-- Prevent duplicate clicks while the request is in flight. --}}
         <button type="submit" fx-bind="disabled: save.status(loading)">Save</button>
+        {{-- Bind loading, success, and general failure to the same request state. --}}
         <p role="status" hidden fx-bind="visible: save.status(loading)">Saving…</p>
         <p role="status" hidden fx-bind="visible: save.status(success)">Profile saved.</p>
         <p role="alert" fx-bind="text: save.error"></p>

@@ -5,12 +5,14 @@ The `dom-effects-check` command checks literal DOM Effects attributes in HTML fi
 ## Install
 
 ```sh
+# Install the package that includes the HTML checker.
 npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
 ## Run the checker
 
 ```sh
+# Check both HTML files for invalid declarative rules.
 npx dom-effects-check index.html pages/settings.html
 ```
 
@@ -25,6 +27,7 @@ The checker reports the attribute name as written, for both short attributes suc
 ## Check class shortcuts
 
 ```sh
+# Opt in to strict parsing of class shortcuts.
 npx dom-effects-check --strict-classes index.html
 ```
 
@@ -33,6 +36,7 @@ This checks classes that start with a known event, such as `click.pulse.300ms`. 
 ## Declare custom behavior
 
 ```sh
+# Tell the static checker which custom action and effect names your app registers.
 npx dom-effects-check --action mark-ready --effect soft-outline index.html
 ```
 

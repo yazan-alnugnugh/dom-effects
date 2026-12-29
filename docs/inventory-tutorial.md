@@ -38,10 +38,12 @@ Start `index.html` with this markup.
   <script type="module" src="./src/auto.js"></script>
 </head>
 <body>
+  <!-- Create an inventory scope, then load the array and request state on initialization. -->
   <main id="inventory" fx-scope
     fx-state='{"items":[],"request":{"status":"idle"}}'
     fx="init: load-json(./inventory.json,items,request)">
     <h1>Inventory</h1>
+    <!-- Keep request feedback hidden until its state becomes active. -->
     <p role="status" hidden fx-bind="visible: request.status(loading)">Loading inventory…</p>
     <p role="alert" hidden fx-bind="visible: request.status(error); text: request.error"></p>
   </main>
@@ -52,6 +54,7 @@ Start `index.html` with this markup.
 Serve the directory over HTTP. If Python is available, run this command from the inventory directory and open `http://localhost:8000/`.
 
 ```sh
+# Serve files over HTTP so the browser can fetch inventory.json.
 python -m http.server 8000
 ```
 
@@ -63,10 +66,12 @@ Add the list below the error message, inside `main`.
 
 ```html
 <ul class="inventory-list" aria-label="Inventory items">
+  <!-- The stable item ID lets the runtime preserve the row after reordering. -->
   <template fx-each="items" fx-key="id">
     <li>
       <strong fx-bind="text: item.name"></strong>
       <span> · $<span fx-bind="text: item.price"></span></span>
+      <!-- This uncontrolled input illustrates why row identity matters. -->
       <label>Note <input type="text"></label>
     </li>
   </template>
@@ -82,6 +87,7 @@ Add the list below the error message, inside `main`.
 In the opening `main` tag, replace the `fx-state` value with the object below and add `fx-compute`. Keep the scope and existing loading rule.
 
 ```html
+<!-- Derive results and totals from the loaded collection and current query. No match requires a completed load. -->
 <main id="inventory" fx-scope
   fx-state='{"items":[],"query":"","request":{"status":"idle"}}'
   fx-compute="results: filter($state.items,$state.query,name);
@@ -96,15 +102,18 @@ After the heading, add these controls and messages. In your list, change `fx-eac
 ```html
 <label>
   Search items
+  <!-- Update the search only after a short pause in input. -->
   <input type="search" fx-bind="value: query"
     fx="input.debounce(250ms): set-state(query,$value)">
 </label>
 
+<!-- Report calculated values to the reader and assistive technology. -->
 <p aria-live="polite">
   <strong fx-bind="text: count">0</strong> results ·
   Total $<strong fx-bind="text: total">0</strong>
 </p>
 
+<!-- The empty state is true only after a successful load with zero results. -->
 <p role="status" hidden fx-bind="visible: empty">No matching items.</p>
 ```
 
@@ -130,6 +139,7 @@ fx-bind="class(compact): view(compact)"
 Add the controls under the search field and put the styles in a `style` element in the page’s head.
 
 ```html
+<!-- The two buttons update one mode and announce their selected value. -->
 <div role="group" aria-label="Display mode">
   <button type="button" fx="click: set-state(view,comfortable)"
     fx-bind="attr(aria-pressed): view(comfortable)">Comfortable</button>
@@ -139,8 +149,10 @@ Add the controls under the search field and put the styles in a `style` element 
 ```
 
 ```css
+/* Use comfortable spacing by default, with a compact class override. */
 .inventory-list li { padding-block: .75rem; }
 .compact .inventory-list li { padding-block: .2rem; }
+/* Style the active mode without duplicating selection state. */
 [aria-pressed="true"] { font-weight: bold; }
 ```
 
@@ -159,9 +171,11 @@ Save this as `index.html` beside the JSON file. The complete page adds a Reload 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inventory</title>
+  <!-- Mount the declarative runtime before interacting with the inventory. -->
   <script type="module" src="./src/auto.js"></script>
   <style>
     body { font: 1rem/1.6 system-ui, sans-serif; margin: 1rem; }
+    <!-- Honor the hidden attribute even when a stylesheet changes display. -->
     [hidden] { display: none !important; }
     main { max-width: 44rem; margin-inline: auto; }
     .inventory-list li { padding-block: .75rem; }
@@ -170,6 +184,7 @@ Save this as `index.html` beside the JSON file. The complete page adds a Reload 
   </style>
 </head>
 <body>
+  <!-- Initialize local state, computed values, URL search, and a saved view preference. -->
   <main id="inventory" fx-scope
     fx-state='{"items":[],"query":"","view":"comfortable","request":{"status":"idle"}}'
     fx-compute="results: filter($state.items,$state.query,name);
@@ -181,12 +196,14 @@ Save this as `index.html` beside the JSON file. The complete page adds a Reload 
     fx-bind="class(compact): view(compact)"
     fx="init: load-json(./inventory.json,items,request)">
     <h1>Inventory</h1>
+    <!-- Debounce search input to avoid updating on every keystroke. -->
     <label>
       Search items
       <input type="search" fx-bind="value: query"
         fx="input.debounce(250ms): set-state(query,$value)">
     </label>
 
+    <!-- Toggle display density while keeping accessible pressed states synchronized. -->
     <div role="group" aria-label="Display mode">
       <button type="button" fx="click: set-state(view,comfortable)"
         fx-bind="attr(aria-pressed): view(comfortable)">Comfortable</button>
@@ -194,6 +211,7 @@ Save this as `index.html` beside the JSON file. The complete page adds a Reload 
         fx-bind="attr(aria-pressed): view(compact)">Compact</button>
     </div>
 
+    <!-- Show derived totals and allow reloading the JSON data. -->
     <p aria-live="polite">
       <strong fx-bind="text: count">0</strong> results ·
       Total $<strong fx-bind="text: total">0</strong>
@@ -201,10 +219,12 @@ Save this as `index.html` beside the JSON file. The complete page adds a Reload 
     <button type="button" fx="click: load-json(./inventory.json,items,request)"
       fx-bind="disabled: request.status(loading)">Reload inventory</button>
 
+    <!-- Use request and empty states to distinguish loading, failure, and no matching results. -->
     <p role="status" hidden fx-bind="visible: request.status(loading)">Loading inventory…</p>
     <p role="alert" hidden fx-bind="visible: request.status(error); text: request.error"></p>
     <p role="status" hidden fx-bind="visible: empty">No matching items.</p>
 
+    <!-- Key rows by ID so input state survives reordering while IDs remain present. -->
     <ul class="inventory-list" aria-label="Inventory items">
       <template fx-each="results" fx-key="id">
         <li>

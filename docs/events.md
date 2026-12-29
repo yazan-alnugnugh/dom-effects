@@ -5,9 +5,11 @@ An event rule connects something that happens in the browser to something the pa
 ## Read one rule from left to right
 
 ```html
+<!-- The once modifier consumes the rule after its first accepted click. -->
 <button type="button" fx="click.once: text(Saved) -> ref(status)">
   Save
 </button>
+<!-- The ref name is the destination for the text action. -->
 <output fx-ref="status">Waiting</output>
 ```
 

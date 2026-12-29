@@ -19,9 +19,11 @@ Use one runtime for each element tree you manage. Within a runtime, [`fx-scope`]
 ```js
 import { createEffects } from '@yazan.alnughnugh/dom-effects';
 
+// Mount on the component root rather than the whole application.
 const widget = document.querySelector('#widget');
 const runtime = createEffects(widget, {
   state: { open: false },
+  // Include the element and rule when reporting errors to the host.
   onError({ error, element, rule }) {
     console.warn(error.message, { element, rule });
   },

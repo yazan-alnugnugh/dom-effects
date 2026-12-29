@@ -15,8 +15,10 @@ A browser library with a dependency-free runtime for declaring interactions in H
 Add the hosted module to your HTML once, then try a class shortcut on a button.
 
 ```html
+<!-- Load the automatic runtime before using a class shortcut. -->
 <script type="module" src="https://yazan-alnugnugh.github.io/dom-effects/src/auto.js"></script>
 
+<!-- Animate this button itself when clicked. -->
 <button type="button" class="click.pulse.280ms">Try pulse</button>
 ```
 
@@ -25,10 +27,12 @@ Click the button to play the effect, or try more interactions in the [online pla
 ## Install in a bundled app
 
 ```sh
+# Install the released package.
 npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
 ```js
+// Let the auto entry point mount the runtime.
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
@@ -42,15 +46,18 @@ DOM Effects can progressively enhance server-rendered Blade pages without replac
 
 ```js
 // resources/js/app.js
+// Use this import in the Laravel Vite entry point.
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
 In a Blade layout that loads that entry with `@vite('resources/js/app.js')`, add a local interaction:
 
 ```blade
+{{-- Render server feedback only when the session has a status message. --}}
 @if (session('status'))
     <div id="save-notice">
         <p role="status">{{ session('status') }}</p>
+        {{-- Fade the notice before hiding it from layout. --}}
         <button type="button" fx="click: fade-out(180ms) | hide -> #save-notice">
             Dismiss
         </button>
@@ -67,8 +74,10 @@ Version 0.3.0 accepts `fx`, `fx-bind`, and the other `fx-` attributes. For examp
 ## Class shortcuts
 
 ```html
+<!-- Class shortcuts encode the event, effect, and duration. -->
 <button type="button" class="hover.fade.in.3">Reveal over three seconds</button>
 <button type="button" class="click.pulse.280ms">Pulse on click</button>
+<!-- Combine entrance effects on the element itself. -->
 <div class="enter-view.slide.up.0.5 enter-view.fade.in.0.5">A combined entrance</div>
 ```
 
@@ -79,10 +88,12 @@ On hover-capable devices, `hover.fade.in` starts transparent and restores the el
 ## Event rules
 
 ```html
+<!-- Run show before animating the separate notice. -->
 <button type="button"
     data-fx="click: show, fade-in(250ms), slide-up(250ms) -> #notice">
     Show notice
 </button>
+<!-- The target starts hidden. -->
 <div id="notice" role="status" hidden>Changes saved.</div>
 ```
 
@@ -100,6 +111,7 @@ event.modifier(argument): action(argument), another-action
 For example, show a message, wait, fade it out, and then hide it:
 
 ```html
+<!-- Each pipe waits for the previous stage; the hide comes after fading out. -->
 <button type="button" data-fx="
     click: show, fade-in(180ms) | wait(1.5s) | fade-out(200ms) | hide -> #message
 ">Notify</button>
@@ -139,6 +151,7 @@ Use native event names such as `click`, `dblclick`, `pointerdown`, `touchstart`,
 | `ref(menu)` | Elements with `data-fx-ref="menu"` in the mounted root. |
 
 ```html
+<!-- The selector matches every card rather than just the first. -->
 <button data-fx="click: toggle-class(selected) -> .preview-card">Toggle all</button>
 <section class="preview-card">One</section>
 <section class="preview-card">Two</section>
@@ -149,11 +162,14 @@ Use native event names such as `click`, `dblclick`, `pointerdown`, `touchstart`,
 Initialize named values with JSON in `data-fx-state`. Bind a value with `data-fx-bind` so other elements can react. An initial value only seeds a key that has no value yet. Add [data-fx-scope](https://yazan-alnugnugh.github.io/dom-effects/docs/rule-scope.html) to repeat components with independent state and targets.
 
 ```html
+<!-- Initialize shared state for the panel, input, and counter. -->
 <section data-fx-state='{"open":false,"count":0,"name":""}'>
+  <!-- Toggle state and keep aria-expanded synchronized. -->
   <button type="button" data-fx="click: toggle-state(open)"
       data-fx-bind="attr(aria-expanded): open" aria-controls="panel">
     Settings
   </button>
+  <!-- The panel reads open; the input and output share name. -->
   <div id="panel" hidden data-fx-bind="visible: open">
     <input aria-label="Name" data-fx="input: set-state(name,$value)">
     <span data-fx-bind="text: name"></span>
@@ -168,6 +184,7 @@ Bindings support `text`, `value`, `checked`, `disabled`, `visible`, `class(name)
 Action arguments can read `$value`, `$checked`, `$key`, `$detail.path`, and `$state.key`. Numbers, `true`, `false`, and `null` are parsed as scalar values. State actions run once per stage even if a rule targets several elements.
 
 ```html
+<!-- Fetch JSON into profile; the nested name binding displays the response. -->
 <button type="button" data-fx="click: load-json(/profile.json,profile)">Load profile</button>
 <p data-fx-bind="text: profile.name"></p>
 ```
@@ -204,7 +221,9 @@ Fade effects keep their final opacity. Other animation presets release their ani
 Custom events connect components without directly referencing their internals:
 
 ```html
+<!-- Dispatch a bubbling custom event containing a quantity. -->
 <button data-fx='click: emit(cart:added, {"quantity":2}) -> #cart'>Add items</button>
+<!-- The target reads the event detail and updates its bound state. -->
 <aside id="cart" data-fx="cart:added: set-state(quantity,$detail.quantity), pulse">
   Items added <span data-fx-bind="text: quantity">0</span>
 </aside>
@@ -219,6 +238,7 @@ Most interaction rules live entirely in markup. Use the JavaScript API for integ
 ```js
 import { createEffects } from 'https://yazan-alnugnugh.github.io/dom-effects/src/index.js';
 
+// Mount a widget runtime with an initial counter and custom action.
 const effects = createEffects(document.querySelector('#widget'), {
     state: { count: 0 },
     onError: ({ error, element, rule }) => console.warn(error, element, rule),
@@ -227,6 +247,7 @@ const effects = createEffects(document.querySelector('#widget'), {
     },
 });
 
+// The factory describes an opacity animation with a default duration.
 effects.registerEffect('dim', () => ({
     channel: 'opacity',
     keyframes: [{ opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }],

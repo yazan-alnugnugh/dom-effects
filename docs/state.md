@@ -53,12 +53,15 @@ destination: key.property(expected)
 A binding writes state to the DOM. Add an event rule to write edits back into state. Use `input` and `$value` for text fields, or `change` and `$checked` for a checkbox.
 
 ```html
+<!-- Seed the component with a name. -->
 <section fx-scope fx-state='{"name":"Maya"}'>
   <label>
     Display name
+    <!-- Read state into the input and write typed values back via $value. -->
     <input value="Maya" fx-bind="value: name"
       fx="input: set-state(name,$value)">
   </label>
+  <!-- Both controls observe the same state key. -->
   <output fx-bind="text: name">Maya</output>
 </section>
 ```
