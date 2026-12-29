@@ -20,7 +20,7 @@ Every short name below also accepts its original `data-` spelling, for example `
 
 ## Rule grammar
 
-```text
+```fx
 [scope.]event[.modifier(args)]: action(args), action(args) | action(args) -> target; another-rule
 ```
 
@@ -43,7 +43,7 @@ Every short name below also accepts its original `data-` spelling, for example `
 
 ### Class syntax
 
-```text
+```fx
 event.effect.duration
 scope.event.effect.duration
 ```
