@@ -4,6 +4,8 @@ import { expect, test } from '@playwright/test';
 const guide = await readFile(new URL('../docs/laravel.md', import.meta.url), 'utf8');
 const blade = guide.match(/<!-- laravel-profile-view -->\s*```blade\n([\s\S]*?)\n```/)[1];
 const rendered = blade
+    // Blade removes its comments before the HTML reaches the browser.
+    .replace(/\{\{--[\s\S]*?--\}\}/g, '')
     .replace("@vite('resources/js/app.js')", '<script type="module" src="/src/auto.js"></script>')
     .replace(/@if \(session\('status'\)\)[\s\S]*?@endif/, '')
     .replace("{{ route('dom-effects.profile.update') }}", '/dom-effects-profile')

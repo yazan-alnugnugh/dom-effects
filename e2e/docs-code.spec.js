@@ -23,6 +23,8 @@ test('Laravel code fences identify PHP, Blade, JSON and JavaScript while keeping
     await expect(page.locator('code.language-php .hljs-keyword').first()).toBeVisible();
     const blade = page.locator('code.language-blade');
     await expect(blade.locator('.hljs-keyword').filter({ hasText: '@csrf' })).toBeVisible();
+    await expect(blade.locator('.hljs-comment').filter({ hasText: 'CSRF field' })).toBeVisible();
+    await expect(page.locator('code.language-php .hljs-comment').filter({ hasText: 'Validate on the server' })).toBeVisible();
     await expect(blade).toContainText('{{ $errors->first(\'name\') }}');
     await expect(blade.locator('.hljs-fx-attribute-value .hljs-built_in').first()).toBeVisible();
     await expect(page.locator('code.language-javascript').first()).toBeVisible();
@@ -40,7 +42,19 @@ test('copying highlighted markup preserves the exact source, not the highlightin
     await page.goto('/docs/reference.html');
     const block = page.locator('.doc-snippet').filter({ has: page.locator('code.language-xml', { hasText: 'Show notice' }) }).first();
     const source = await block.locator('code').textContent();
+    expect(source).toContain('<!-- Click starts parallel');
+    // Capture the transient acknowledgement even if a slow CI worker checks it after reset.
+    await block.locator('.copy-code').evaluate(button => {
+        window.copyAcknowledged = false;
+        const observer = new MutationObserver(() => {
+            if (button.textContent === 'Copied') {
+                window.copyAcknowledged = true;
+                observer.disconnect();
+            }
+        });
+        observer.observe(button, { childList: true, characterData: true, subtree: true });
+    });
     await block.getByRole('button', { name: 'Copy code' }).click();
     await expect.poll(() => page.evaluate(() => window.copiedSource)).toBe(source);
-    await expect(block.getByRole('button', { name: 'Copied' })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.copyAcknowledged)).toBe(true);
 });
