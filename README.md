@@ -6,7 +6,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/yazan-alnugnugh/dom-effects?label=GitHub%20release)](https://github.com/yazan-alnugnugh/dom-effects/releases/latest)
 [![MIT license](https://img.shields.io/github/license/yazan-alnugnugh/dom-effects)](./LICENSE)
 
-A dependency-free browser library for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
+A browser library with a dependency-free runtime for declaring interactions in HTML. Use classes for shortcuts and custom attributes for event rules, shared state, multi-element actions, animations, and simple data loading.
 
 [Documentation](https://yazan-alnugnugh.github.io/dom-effects/docs/) · [Examples](https://yazan-alnugnugh.github.io/dom-effects/docs/examples.html) · [Playground](https://yazan-alnugnugh.github.io/dom-effects/demo/) · [npm](https://www.npmjs.com/package/@yazan.alnughnugh/dom-effects) · [Full reference](https://yazan-alnugnugh.github.io/dom-effects/docs/reference.html) · [Cookbook](https://yazan-alnugnugh.github.io/dom-effects/docs/recipes.html)
 
@@ -35,6 +35,30 @@ import '@yazan.alnughnugh/dom-effects/auto';
 The same version is available as an installable tarball in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.3.0).
 
 The package includes TypeScript declarations and an [HTML checker](https://yazan-alnugnugh.github.io/dom-effects/docs/tooling.html). See the [changelog](./CHANGELOG.md) for release and upgrade details.
+
+## Laravel Blade + Vite
+
+DOM Effects can progressively enhance server-rendered Blade pages without replacing Laravel routes, controllers, validation, or form handling. Install it through npm and load the automatic entry point from your Vite entry file.
+
+```js
+// resources/js/app.js
+import '@yazan.alnughnugh/dom-effects/auto';
+```
+
+In a Blade layout that loads that entry with `@vite('resources/js/app.js')`, add a local interaction:
+
+```blade
+@if (session('status'))
+    <div id="save-notice">
+        <p role="status">{{ session('status') }}</p>
+        <button type="button" fx="click: fade-out(180ms) | hide -> #save-notice">
+            Dismiss
+        </button>
+    </div>
+@endif
+```
+
+For a complete profile form with Laravel validation, CSRF protection, loading and error feedback, and a normal POST fallback without JavaScript, see the [Laravel integration guide](./docs/laravel.md). The runtime is framework-agnostic; this is an integration pattern, not a Composer package or a claim of Livewire compatibility. The npm package has a separate dependency for its HTML-checking CLI.
 
 ## Short HTML attributes
 
