@@ -93,8 +93,10 @@ function renderTopic(topic, group) {
         const preview = example.live
             ? '<div class="live-example"><div class="live-label">Live preview</div><div class="preview-stage">' + example.source + '</div></div>'
             : '';
-        const comment = example.language === 'html' && example.instructions && !example.source.startsWith('<!--')
-            ? '<!-- ' + example.instructions.replaceAll('--', '–') + ' -->\n'
+        // Keep syntax signatures and JSON literal samples untouched. Annotate examples
+        // in their own language; the live preview still uses the original markup.
+        const comment = example.language === 'html' && !example.source.startsWith('<!--')
+            ? '<!-- ' + topic.summary.replaceAll('--', '–') + ' -->\n'
             : '';
         const styles = previewStyles.filter(style => style.usedBy.test(example.source)).map(style => style.css);
         const styleSnippet = styles.length ? snippet(styles.join('\n\n'), 'CSS', 'example-style-' + (index + 1)) : '';

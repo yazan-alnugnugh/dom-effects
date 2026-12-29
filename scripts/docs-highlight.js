@@ -41,7 +41,7 @@ highlight.registerLanguage('blade', hljs => {
         name: 'Laravel Blade',
         aliases: [],
         contains: [
-            { scope: 'meta', begin: /\{\{--/, end: /--\}\}/ },
+            { scope: 'comment', begin: /\{\{--/, end: /--\}\}/ },
             { begin: /\{\{/, end: /\}\}/, beginScope: 'meta', endScope: 'meta', subLanguage: 'php' },
             { begin: /\{!!/, end: /!!\}/, beginScope: 'meta', endScope: 'meta', subLanguage: 'php' },
             { scope: 'keyword', match: /@(?:vite|csrf|method|if|elseif|else|endif|unless|endunless|foreach|endforeach|forelse|endforelse|for|endfor|while|endwhile|include|extends|section|endsection|yield|auth|endauth|guest|endguest|php|endphp|error|enderror|isset|endisset|empty|endempty|switch|case|break|default|endswitch)\b/ },
