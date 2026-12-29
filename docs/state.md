@@ -25,7 +25,7 @@ A default is applied only when the key is missing. A later initializer for an ex
 
 The left-hand side tells DOM Effects **what to change**. The right-hand side tells it **what to read**.
 
-```text
+```fx
 destination: key
 destination(argument): key.property
 destination: key.property(expected)

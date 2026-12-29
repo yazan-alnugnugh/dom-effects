@@ -16,7 +16,7 @@ The effect is only one part of the interaction. Communicate a change with the re
 
 ## Read the timing parameters
 
-```text
+```fx
 effect(duration, delay, easing, iterations)
 spin(600ms, 100ms, linear, 2)
 ```
