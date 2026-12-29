@@ -32,12 +32,14 @@ Every short name below also accepts its original `data-` spelling, for example `
 - Durations can be `300ms`, `0.3s`, or `0.3`. Bare numbers denote seconds. A duration of zero applies a persistent endpoint immediately.
 
 ```html
+<!-- Click starts parallel show and fade actions, then ordered wait, fade, and hide stages. -->
 <button type="button"
   fx="click.prevent: show, fade-in(240ms)
     | wait(1s) | fade-out(180ms)
     | hide -> #notice">
   Show notice
 </button>
+<!-- Keep the target hidden until the rule runs. -->
 <p id="notice" role="status" hidden>Changes saved.</p>
 ```
 
@@ -198,11 +200,14 @@ Read the [state and bindings guide](./state.md) for explanations and examples of
 State lives in memory. Mark a component with `fx-scope` to give each instance separate state and targets. The nearest scope owns the bindings and rules inside it. Markup outside scopes uses the shared runtime state. An initializer only seeds keys that have no value. Several elements can observe the same key. Bindings update synchronously when its value changes.
 
 ```html
+<!-- State drives both panel visibility and accessible button state. -->
 <section fx-state='{"open":false,"tab":"overview"}'>
+  <!-- Toggle the open flag rather than changing the panel directly. -->
   <button type="button" fx="click: toggle-state(open)"
     aria-controls="settings" fx-bind="attr(aria-expanded): open">
     Settings
   </button>
+  <!-- The hidden attribute prevents a flash before the first binding update. -->
   <div id="settings" hidden fx-bind="visible: open">
     <p fx-bind="visible: tab(overview)">Overview settings</p>
   </div>
@@ -228,15 +233,18 @@ Use `profile.name` to read nested data, `tab(overview)` for an equality comparis
 ```js
 import { createEffects } from './src/index.js';
 
+// Mount only the widget and seed its initial state before scanning.
 const runtime = createEffects(document.querySelector('#widget'), {
   state: { open: false },
   observe: true,
   respectReducedMotion: true,
+  // Report errors with the affected element and declarative rule.
   onError: ({ error, element, rule }) => {
     console.warn(error.message, element, rule);
   },
 });
 
+// Write state, read the stored value, then rescan if markup changed.
 runtime.setState('open', true);
 console.log(runtime.getState('open'));
 runtime.refresh();
@@ -263,10 +271,12 @@ Use the automatic module for ordinary pages. Mount one runtime per nonoverlappin
 ```js
 const runtime = createEffects(document);
 
+// The callback receives the target selected by the rule.
 runtime.registerAction('select-field', ({ element }) => {
   element.select();
 });
 
+// Define the property channel, keyframes, and default duration.
 runtime.registerEffect('soft-outline', () => ({
   channel: 'outlineColor',
   keyframes: [{ outlineColor: '#2b7' }, { outlineColor: 'transparent' }],

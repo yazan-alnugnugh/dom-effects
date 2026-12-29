@@ -33,11 +33,13 @@ Write `300ms`, `0.3s`, or bare `0.3` for the same duration. Keep the arguments i
 ## Combine motion and visibility
 
 ```html
+<!-- Commas start the entrance effects together; pipes wait for each stage. -->
 <button type="button"
   fx="click: show, fade-in(250ms), slide-up(250ms)
     | wait(1s) | fade-out(200ms) | hide -> ref(message)">
   Show message
 </button>
+<!-- The target is hidden initially and removed from layout after the exit. -->
 <p role="status" fx-ref="message" hidden>Changes saved.</p>
 ```
 

@@ -57,11 +57,13 @@ For example, after `submit-json(save)`, use `when(eq($result.status,success)) | 
 An editable list is a combination of ordinary HTML and expression operations. Choose the item data, its stable key, the markup for each row, and the behavior of its controls. [Try a live collection editor](./action-assign.html).
 
 ```html
+<!-- The list owner handles the event and maps the array to update only the matching ID. -->
 <section fx-scope
   fx-state='{"items":[{"id":"lamp","name":"Desk lamp","quantity":1}]}'
   fx="quantity:add: assign(items,map($state.items,
     if(eq($item.id,$detail),set-in($item,quantity,add($item.quantity,1)),$item)))">
   <ul>
+    <!-- Stable keys preserve the row DOM when items are updated. -->
     <template fx-each="items" fx-key="id">
       <li>
         <span fx-bind="text: item.name"></span>

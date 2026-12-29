@@ -7,8 +7,10 @@ Add behavior to HTML using class shortcuts, event rules, and state bindings. Pic
 Open the [playground](../demo/) to try the library, or clone the repository and start the local documentation server.
 
 ```sh
+# Clone the complete project, then start its local documentation and demo.
 git clone https://github.com/yazan-alnugnugh/dom-effects.git
 cd dom-effects
+# Install the exact locked development dependencies.
 npm ci
 npm run demo
 ```
@@ -20,6 +22,7 @@ Open the local URL printed by the server, then follow the Documentation link. Ru
 Copy the library’s `src` folder into your project and serve the page over HTTP. Add the automatic module once.
 
 ```html
+<!-- Load the browser module; it mounts the runtime automatically. -->
 <script type="module" src="./src/auto.js"></script>
 ```
 
@@ -28,10 +31,12 @@ The module mounts the runtime on the document. The example snippets on this site
 For a bundled app, install a versioned release and import the automatic entry point. The same version is also available in the [GitHub release](https://github.com/yazan-alnugnugh/dom-effects/releases/tag/v0.3.0).
 
 ```sh
+# Install the published package in a bundler project.
 npm install @yazan.alnughnugh/dom-effects@0.3.0
 ```
 
 ```js
+// Use the auto entry instead of manually mounting a runtime.
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
@@ -42,6 +47,7 @@ Using Laravel? Follow the [Blade + Vite integration guide](./laravel.md) for ins
 The examples here use `fx` for event rules and `fx-` names for related attributes, such as `fx-bind`, `fx-state`, and `fx-each`.
 
 ```html
+<!-- Seed a shared counter and update its bound output on each click. -->
 <section fx-state='{"count":0}'>
   <button type="button" fx="click: increment(count)">Add one</button>
   <output fx-bind="text: count">0</output>
@@ -55,6 +61,7 @@ The original, standards-compatible `data-fx` and `data-fx-*` names continue to w
 Use a class for a preset animation on the same element that handles the event.
 
 ```html
+<!-- The class shortcut means click, pulse effect, 350 milliseconds. -->
 <button type="button" class="click.pulse.350ms">Preview pulse</button>
 ```
 
@@ -87,8 +94,11 @@ A target after `->` identifies what an action updates. The [targeting guide](./t
 Seed a value with `fx-state`, change it with an action, and display it with `fx-bind`.
 
 ```html
+<!-- Declare the initial state once. -->
 <section fx-state='{"count":0}'>
+  <!-- Increment the state rather than editing the output directly. -->
   <button type="button" fx="click: increment(count)">Add one</button>
+  <!-- The binding mirrors the current value after every change. -->
   <output fx-bind="text: count">0</output>
 </section>
 ```

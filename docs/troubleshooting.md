@@ -10,12 +10,14 @@ Start with the symptom you can see. Check the browser event or request first, th
 4. For projects using the current checkout, run the [HTML checker](./tooling.html) from the DOM Effects directory. Supply the path to your rendered HTML.
 
 ```sh
+# Run the checker against the HTML file containing the rule.
 node cli/check.js path/to/index.html
 ```
 
 Try this small rule in the same component. If it changes the button to Ready, the runtime and click event are working. Compare the original rule’s modifiers, action name, and target with this one.
 
 ```html
+<!-- This self-targeted test distinguishes missing runtime initialization from a target lookup problem. -->
 <button type="button" fx="click: text(Ready)">Check the runtime</button>
 ```
 
@@ -42,6 +44,7 @@ For example, given this response:
 If `load-json(./inventory.json,response,request)` stores the response in `response`, use this template:
 
 ```html
+<!-- Use a path that matches the shape of the JSON object, not the object itself. -->
 <template fx-each="response.items" fx-key="id">
   <p fx-bind="text: item.name"></p>
 </template>
@@ -54,6 +57,7 @@ If a duplicate key appears after a working load, the runtime reports the duplica
 First verify the key that the binding reads. A temporary output lets you see the value in the component without adding JavaScript.
 
 ```html
+<!-- Inspect request status and state separately to identify where an update stops. -->
 <output fx-bind="text: request.status"></output>
 <output fx-bind="text: count"></output>
 ```

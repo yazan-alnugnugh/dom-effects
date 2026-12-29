@@ -5,11 +5,14 @@ Use `load-json` to read data into state. Use `submit-json` to send form fields t
 ## Read data into a preview
 
 ```html
+<!-- Isolate the loaded profile in this component. -->
 <section fx-scope>
+  <!-- Fetch JSON first; reveal the named panel after loading succeeds. -->
   <button type="button"
     fx="click: load-json(./profile.json,profile) | show -> ref(profile)">
     Load profile
   </button>
+  <!-- Read the name from the stored profile object. -->
   <p fx-ref="profile" hidden>
     Welcome, <strong fx-bind="text: profile.name"></strong>
   </p>
@@ -25,15 +28,19 @@ Add a third key to use the form result shape for reads. For example, `load-json(
 ## Send a form and display its result
 
 ```html
+<!-- The named save key holds request status and response data. -->
 <form fx-scope action="/api/profile" method="post"
   fx-state='{"save":{"status":"idle"}}'
   fx="submit.prevent: submit-json(save)">
   <label for="display-name">Display name</label>
   <input id="display-name" name="name" required
     aria-describedby="display-name-error">
+  <!-- Display the first field error from a JSON validation response. -->
   <p id="display-name-error" fx-bind="text: save.data.errors.name.0"></p>
 
+  <!-- Disable submitting while the current request is loading. -->
   <button type="submit" fx-bind="disabled: save.status(loading)">Save</button>
+  <!-- Use request status to select feedback without manual DOM updates. -->
   <p role="status" hidden fx-bind="visible: save.status(loading)">Saving…</p>
   <p role="status" hidden fx-bind="visible: save.status(success)">Profile saved.</p>
   <p role="alert" fx-bind="text: save.error"></p>

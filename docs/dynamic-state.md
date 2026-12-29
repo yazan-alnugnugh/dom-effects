@@ -5,9 +5,12 @@ Render a list from state, derive a filtered view, and keep the view’s settings
 ## Repeat one template per item
 
 ```html
+<!-- Seed the collection to render. -->
 <ul fx-state='{"items":[{"id":"lamp","name":"Lantern"},{"id":"mug","name":"Mug"}]}'>
+  <!-- Use stable IDs to retain a row when the collection is reordered. -->
   <template fx-each="items" fx-key="id">
     <li>
+      <!-- Each row can read its own item without sharing that value with other rows. -->
       <strong fx-bind="text: item.name"></strong>
       <label>Note <input></label>
     </li>
@@ -28,15 +31,18 @@ For an array of unique strings or finite numbers, use `fx-key="$item"` and bind 
 ## Calculate search results and totals
 
 ```html
+<!-- Compute the filtered list, count, total, and empty state from source keys. -->
 <section fx-scope
   fx-state='{"items":[{"id":1,"name":"Mug","price":12}],"query":""}'
   fx-compute="results: filter($state.items,$state.query,name);
     count: count($state.results); total: sum($state.results,price);
     empty: eq($state.count,0)">
+  <!-- Typing changes the query and recalculates dependent values. -->
   <label>Search <input fx="input: set-state(query,$value)"></label>
   <p><output fx-bind="text: count"></output> results</p>
   <p>Total $<output fx-bind="text: total"></output></p>
   <p hidden fx-bind="visible: empty">No matching items</p>
+  <!-- Render filtered results, not the original array. -->
   <template fx-each="results" fx-key="id">
     <p fx-bind="text: item.name"></p>
   </template>
@@ -60,9 +66,11 @@ Operations can be nested, for example `and(eq($state.request.status,success),eq(
 ## Read requests with the same status shape
 
 ```html
+<!-- Pass the current query as q in the GET request and track its status. -->
 <button type="button" fx="click: load-json(/api/items,items,request,q,$state.query)">
   Search the server
 </button>
+<!-- Show loading and error feedback independently of the result data. -->
 <p role="status" hidden fx-bind="visible: request.status(loading)">Searching…</p>
 <p role="alert" fx-bind="text: request.error"></p>
 ```
@@ -74,8 +82,10 @@ A tracked GET leaves the last successful list in place and skips later stages wh
 ## Share a filter in the URL
 
 ```html
+<!-- Map the state key query to the URL parameter q. -->
 <section fx-scope fx-state='{"query":""}' fx-url="query: q">
   <label>Search
+    <!-- Debounce typing before writing state and updating the URL. -->
     <input type="search" fx-bind="value: query"
       fx="input.debounce(300ms): set-state(query,$value)">
   </label>
@@ -87,8 +97,10 @@ A tracked GET leaves the last successful list in place and skips later stages wh
 ## Keep a display preference
 
 ```html
+<!-- Restore the named view preference from local storage when available. -->
 <section fx-scope fx-state='{"view":"comfortable"}'
   fx-persist="view: inventory.view">
+  <!-- Update the preference; the ARIA binding reflects the selected mode. -->
   <button type="button" fx="click: set-state(view,compact)"
     fx-bind="attr(aria-pressed): view(compact)">Compact</button>
 </section>
