@@ -35,6 +35,8 @@ npm install @yazan.alnughnugh/dom-effects@0.3.0
 import '@yazan.alnughnugh/dom-effects/auto';
 ```
 
+Using Laravel? Follow the [Blade + Vite integration guide](./laravel.md) for installation and a complete validated form.
+
 ## Write short attributes
 
 The examples here use `fx` for event rules and `fx-` names for related attributes, such as `fx-bind`, `fx-state`, and `fx-each`.

@@ -27,6 +27,7 @@ const pages = [
     { input: 'docs/dynamic-state.md', file: 'dynamic-state.html', label: 'Dynamic lists' },
     { input: 'docs/composition.md', file: 'composition.html', label: 'Compose behavior' },
     { input: 'docs/inventory-tutorial.md', file: 'inventory-tutorial.html', label: 'Inventory tutorial' },
+    { input: 'docs/laravel.md', file: 'laravel.html', label: 'Laravel + Blade' },
     { input: 'docs/troubleshooting.md', file: 'troubleshooting.html', label: 'Troubleshooting' },
 ];
 
